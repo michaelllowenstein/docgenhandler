@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PolicyBatch xmlns="urn:example:policy:1.0">
+  <BatchHeader>
+    <BatchId>B-2026-12-001</BatchId>
+    <CreatedAt>2026-12-01T08:30:00</CreatedAt>
+    <SourceSystem>PAS</SourceSystem>
+  </BatchHeader>
+  <Policy>
+    <PolicyNumber>POL-1001</PolicyNumber>
+    <LineOfBusiness>AUTO</LineOfBusiness>
+    <EffectiveDate>2027-01-01</EffectiveDate>
+    <ExpirationDate>2028-01-01</ExpirationDate>
+    <Insured>
+      <Name>Ana Morales</Name>
+      <TaxId>123-45-6789</TaxId>
+      <Address>
+        <Line1>12 Avenida 4-56</Line1>
+        <City>Austin</City>
+        <State>TX</State>
+        <PostalCode>73301</PostalCode>
+      </Address>
+    </Insured>
+    <Coverages>
+      <Coverage code="BI"><Limit>100000</Limit><Premium>412.50</Premium></Coverage>
+      <Coverage code="PD"><Limit>50000</Limit><Premium>210.00</Premium></Coverage>
+      <Coverage code="COLL"><Limit>25000</Limit><Deductible>500</Deductible><Premium>377.50</Premium></Coverage>
+    </Coverages>
+    <Premium><Total>1000.00</Total><Currency>USD</Currency></Premium>
+    <Forms><Form id="PP0001" edition="0905"/><Form id="PP0301"/></Forms>
+  </Policy>
+  <Policy>
+    <PolicyNumber>POL-1002</PolicyNumber>
+    <LineOfBusiness>HOME</LineOfBusiness>
+    <EffectiveDate>2027-02-15</EffectiveDate>
+    <ExpirationDate>2028-02-15</ExpirationDate>
+    <Insured>
+      <Name>José Ñúñez</Name>
+      <Address>
+        <Line1>400 Elm St</Line1>
+        <Line2>Apt 3</Line2>
+        <City>Denver</City>
+        <State>CO</State>
+        <PostalCode>80202</PostalCode>
+      </Address>
+    </Insured>
+    <Coverages>
+      <Coverage code="DWELL"><Limit>350000</Limit><Deductible>1000</Deductible><Premium>1180.25</Premium></Coverage>
+      <Coverage code="LIAB"><Limit>300000</Limit><Premium>95.75</Premium></Coverage>
+    </Coverages>
+    <Premium><Total>1276.00</Total><Currency>USD</Currency></Premium>
+  </Policy>
+</PolicyBatch>

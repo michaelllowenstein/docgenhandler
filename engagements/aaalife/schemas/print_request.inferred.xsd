@@ -1,0 +1,362 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Inferred by docgenhandler from 1 sample file(s) on 2026-12-12T01:43:08+00:00.
+     Elements present under every parent are required, repeated ones unbounded.
+     Review before using it as a gate: it describes the samples, not the contract. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+  <xs:element name="Print_Requests">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Print_Request">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Header">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="GUID" type="xs:string"/>
+                    <xs:element name="Company_Code" type="xs:string"/>
+                    <xs:element name="Policy_Number" type="xs:string"/>
+                    <xs:element name="Letter_Code" type="xs:string"/>
+                    <xs:element name="DLS_Product" type="xs:string"/>
+                    <xs:element name="Form_Number" type="xs:string"/>
+                    <xs:element name="Distribution" type="xs:string"/>
+                    <xs:element name="Agent_Preferred_Distribution" type="xs:string"/>
+                    <xs:element name="NB_Indicator" type="xs:string"/>
+                    <xs:element name="Distribution_Location" type="xs:string"/>
+                    <xs:element name="OP_FileName" type="xs:string"/>
+                    <xs:element name="Queue_ID" type="xs:string"/>
+                    <xs:element name="Requestor_Id" type="xs:string"/>
+                    <xs:element name="Requester_Name" type="xs:string"/>
+                    <xs:element name="Effective_Date" type="xs:string"/>
+                    <xs:element name="Current_Date_POP" type="xs:string"/>
+                    <xs:element name="Jurisdiction" type="xs:string"/>
+                    <xs:element name="Jurisdiction_Desc" type="xs:string"/>
+                    <xs:element name="Language" type="xs:string"/>
+                    <xs:element name="DOI_Phone" type="xs:string"/>
+                    <xs:element name="Extra_String" type="xs:string"/>
+                    <xs:element name="Extra_Integer" type="xs:string"/>
+                    <xs:element name="Extra_Boolean" type="xs:string"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="Company_Information">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="GUID" type="xs:string"/>
+                    <xs:element name="Operating_Company_Code" type="xs:string"/>
+                    <xs:element name="Operating_Company_Name" type="xs:string"/>
+                    <xs:element name="Address_Line_1" type="xs:string"/>
+                    <xs:element name="City" type="xs:string"/>
+                    <xs:element name="State" type="xs:string"/>
+                    <xs:element name="State_Desc" type="xs:string"/>
+                    <xs:element name="Zip" type="xs:string"/>
+                    <xs:element name="CSZ" type="xs:string"/>
+                    <xs:element name="Main_Phone" type="xs:string"/>
+                    <xs:element name="Main_Fax" type="xs:string"/>
+                    <xs:element name="Phone_3" type="xs:string"/>
+                    <xs:element name="URL" type="xs:string"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="Contract">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="GUID" type="xs:string"/>
+                    <xs:element name="Effective_Date" type="xs:string"/>
+                    <xs:element name="Billing_Mode" type="xs:string"/>
+                    <xs:element name="Billing_Mode_Desc" type="xs:string"/>
+                    <xs:element name="Payment_Code" type="xs:string"/>
+                    <xs:element name="Payment_Code_Desc" type="xs:string"/>
+                    <xs:element name="Annual_Premium" type="xs:string"/>
+                    <xs:element name="Annual_Policy_Fee" type="xs:string"/>
+                    <xs:element name="Modal_Premium" type="xs:string"/>
+                    <xs:element name="Target_Premium" type="xs:string"/>
+                    <xs:element name="Monthly_Minimum_Required_Premium" type="xs:string"/>
+                    <xs:element name="Monthly_No_Lapse_Premium" type="xs:string"/>
+                    <xs:element name="Yearly_No_Lapse_Premium" type="xs:string"/>
+                    <xs:element name="Issue_State" type="xs:string"/>
+                    <xs:element name="Issue_State_Desc" type="xs:string"/>
+                    <xs:element name="Tax_Qualified_Code" type="xs:string"/>
+                    <xs:element name="Tax_Qualified_Desc" type="xs:string"/>
+                    <xs:element name="Lead_Source" type="xs:string"/>
+                    <xs:element name="Lead_Source_Desc" type="xs:string"/>
+                    <xs:element name="Application_Date" type="xs:string"/>
+                    <xs:element name="Club_Code" type="xs:string"/>
+                    <xs:element name="Club_Code_Desc" type="xs:string"/>
+                    <xs:element name="Extra_Float" type="xs:string"/>
+                    <xs:element name="Extra_Boolean" type="xs:string"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="Base_Benefit">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="GUID" type="xs:string"/>
+                    <xs:element name="Insurance_Type" type="xs:string"/>
+                    <xs:element name="Insurance_Type_Desc" type="xs:string"/>
+                    <xs:element name="Plan_Code" type="xs:string"/>
+                    <xs:element name="Plan_Code_Desc" type="xs:string"/>
+                    <xs:element name="Plan_Print_Desc" type="xs:string"/>
+                    <xs:element name="Units" type="xs:string"/>
+                    <xs:element name="Face_Amount" type="xs:string"/>
+                    <xs:element name="Issue_Age" type="xs:string"/>
+                    <xs:element name="Premium_Class_Code" type="xs:string"/>
+                    <xs:element name="Premium_Class_Desc" type="xs:string"/>
+                    <xs:element name="Annual_Premium" type="xs:string"/>
+                    <xs:element name="Annual_No_Lapse_Premium" type="xs:string"/>
+                    <xs:element name="Modal_Premium" type="xs:string"/>
+                    <xs:element name="Monthly_Premium" type="xs:string"/>
+                    <xs:element name="Pay_Up_Date" type="xs:string"/>
+                    <xs:element name="Expire_Date" type="xs:string"/>
+                    <xs:element name="Term_Conversion_Period" type="xs:string"/>
+                    <xs:element name="Term_Period" type="xs:string"/>
+                    <xs:element name="Table_1_Temp_Flat_Extra" type="xs:string"/>
+                    <xs:element name="Table_1_Permenant_Flat_Extra" type="xs:string"/>
+                    <xs:element name="Table_1_Percentage" type="xs:string"/>
+                    <xs:element name="Table_2_Temp_Flat_Extra" type="xs:string"/>
+                    <xs:element name="Table_2_Permenant_Flat_Extra" type="xs:string"/>
+                    <xs:element name="Table_2_Percentage" type="xs:string"/>
+                    <xs:element name="Pay_Period" type="xs:string"/>
+                    <xs:element name="Coverage_Period_Years" type="xs:string"/>
+                    <xs:element name="Extra_Boolean" type="xs:string"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="Riders">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="GUID" type="xs:string"/>
+                    <xs:element name="Rider" type="xs:string"/>
+                    <xs:element name="Insurance_Type" type="xs:string"/>
+                    <xs:element name="Plan_Code" type="xs:string"/>
+                    <xs:element name="Plan_Code_Desc" type="xs:string"/>
+                    <xs:element name="Plan_Print_Desc" type="xs:string"/>
+                    <xs:element name="Form_Number" type="xs:string"/>
+                    <xs:element name="Effective_Date" type="xs:string"/>
+                    <xs:element name="Units" type="xs:string"/>
+                    <xs:element name="Face_Amount" type="xs:string"/>
+                    <xs:element name="Issue_Age" type="xs:string"/>
+                    <xs:element name="Insured_Name" type="xs:string"/>
+                    <xs:element name="Last_Age" type="xs:string"/>
+                    <xs:element name="Premium_Class_Code" type="xs:string"/>
+                    <xs:element name="Premium_Class_Desc" type="xs:string"/>
+                    <xs:element name="Gender_Code" type="xs:string"/>
+                    <xs:element name="Gender_Code_Desc" type="xs:string"/>
+                    <xs:element name="Annual_Premium" type="xs:string"/>
+                    <xs:element name="Annual_No_Lapse_Premium" type="xs:string"/>
+                    <xs:element name="Modal_Premium" type="xs:string"/>
+                    <xs:element name="Benefit_Annual_With_ROP" type="xs:string"/>
+                    <xs:element name="Monthly_Premium" type="xs:string"/>
+                    <xs:element name="Expire_Date" type="xs:string"/>
+                    <xs:element name="Term_Conversion_Period" type="xs:string"/>
+                    <xs:element name="Term_Period" type="xs:string"/>
+                    <xs:element name="Table_1_Temp_Flat_Extra" type="xs:string"/>
+                    <xs:element name="Table_1_Permenant_Flat_Extra" type="xs:string"/>
+                    <xs:element name="Table_1_Percentage" type="xs:string"/>
+                    <xs:element name="Table_2_Temp_Flat_Extra" type="xs:string"/>
+                    <xs:element name="Table_2_Permenant_Flat_Extra" type="xs:string"/>
+                    <xs:element name="Table_2_Percentage" type="xs:string"/>
+                    <xs:element name="Pay_Period" type="xs:string"/>
+                    <xs:element name="Coverage_Period_Years" type="xs:string"/>
+                    <xs:element name="Extra_Boolean" type="xs:string"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="Insured">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="GUID" type="xs:string"/>
+                    <xs:element name="Full_Name" type="xs:string"/>
+                    <xs:element name="DOB" type="xs:string"/>
+                    <xs:element name="Gender_Code" type="xs:string"/>
+                    <xs:element name="Gender_Code_Desc" type="xs:string"/>
+                    <xs:element name="Member_Number" type="xs:string"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="Joint_Insured">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="GUID" type="xs:string"/>
+                    <xs:element name="Age" type="xs:string"/>
+                    <xs:element name="Gender_Code" type="xs:string"/>
+                    <xs:element name="Gender_Code_Desc" type="xs:string"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="Owner1">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="GUID" type="xs:string"/>
+                    <xs:element name="Full_Name" type="xs:string"/>
+                    <xs:element name="Age" type="xs:string"/>
+                    <xs:element name="Address_Line_1" type="xs:string"/>
+                    <xs:element name="City" type="xs:string"/>
+                    <xs:element name="State" type="xs:string"/>
+                    <xs:element name="Zip" type="xs:string"/>
+                    <xs:element name="CSZ" type="xs:string"/>
+                    <xs:element name="State_Desc" type="xs:string"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="Owner2">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="GUID" type="xs:string"/>
+                    <xs:element name="Age" type="xs:string"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="Payor">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="GUID" type="xs:string"/>
+                    <xs:element name="Full_Name" type="xs:string"/>
+                    <xs:element name="Gender_Code" type="xs:string"/>
+                    <xs:element name="Gender_Code_Desc" type="xs:string"/>
+                    <xs:element name="Address_Line_1" type="xs:string"/>
+                    <xs:element name="City" type="xs:string"/>
+                    <xs:element name="State" type="xs:string"/>
+                    <xs:element name="Zip" type="xs:string"/>
+                    <xs:element name="CSZ" type="xs:string"/>
+                    <xs:element name="State_Desc" type="xs:string"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="Agent">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="GUID" type="xs:string"/>
+                    <xs:element name="Client_Number" type="xs:string"/>
+                    <xs:element name="Full_Name" type="xs:string"/>
+                    <xs:element name="Address_Line_1" type="xs:string"/>
+                    <xs:element name="Address_Line_2" type="xs:string"/>
+                    <xs:element name="City" type="xs:string"/>
+                    <xs:element name="State" type="xs:string"/>
+                    <xs:element name="Zip" type="xs:string"/>
+                    <xs:element name="CSZ" type="xs:string"/>
+                    <xs:element name="State_Desc" type="xs:string"/>
+                    <xs:element name="Work_Phone" type="xs:string"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="Calculated">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="GUID" type="xs:string"/>
+                    <xs:element name="Compact_State" type="xs:string"/>
+                    <xs:element name="Waiver_Of_Premium_Rider" type="xs:string"/>
+                    <xs:element name="Child_Rider" type="xs:string"/>
+                    <xs:element name="Additional_Insured_Rider" type="xs:string"/>
+                    <xs:element name="Accidental_Death_Rider" type="xs:string"/>
+                    <xs:element name="Guaranteed_Purchase_Option_Rider" type="xs:string"/>
+                    <xs:element name="Primary_Insured_Rider" type="xs:string"/>
+                    <xs:element name="Payor_Death_Disability_Rider" type="xs:string"/>
+                    <xs:element name="Return_Of_Premium_Rider" type="xs:string"/>
+                    <xs:element name="Enhanced_Return_Of_Premium_Rider" type="xs:string"/>
+                    <xs:element name="Aviation_Exclusion_On_Base" type="xs:string"/>
+                    <xs:element name="Aviation_Exclusion_On_Rider" type="xs:string"/>
+                    <xs:element name="Issue_Not_Paid_Date" type="xs:string"/>
+                    <xs:element name="Next_Debit_Date" type="xs:string"/>
+                    <xs:element name="Smart_Start_Due_Date" type="xs:string"/>
+                    <xs:element name="Exceeded_Face_Amount_Date" type="xs:string"/>
+                    <xs:element name="Monthly_Modal_Premium" type="xs:string"/>
+                    <xs:element name="Quarterly_Modal_Premium" type="xs:string"/>
+                    <xs:element name="Semi_Annual_Modal_Premium" type="xs:string"/>
+                    <xs:element name="Monthly_Direct_Bill_Modal_Premium" type="xs:string"/>
+                    <xs:element name="Monthly_CC_ET_Modal_Premium" type="xs:string"/>
+                    <xs:element name="First_Premium" type="xs:string"/>
+                    <xs:element name="Balance_Due" type="xs:string"/>
+                    <xs:element name="Premium_Load" type="xs:string"/>
+                    <xs:element name="Admin_Fee" type="xs:string"/>
+                    <xs:element name="Guaranteed_Max_Annual_Premium" type="xs:string"/>
+                    <xs:element name="Policy_Monthly_Direct_Base_Premium" type="xs:string"/>
+                    <xs:element name="Base_Plus_ROP_Premium" type="xs:string"/>
+                    <xs:element name="GIWL_Percentage_Year1" type="xs:string"/>
+                    <xs:element name="GIWL_Percentage_Year2" type="xs:string"/>
+                    <xs:element name="Current_Surrender_Index_10" type="xs:string"/>
+                    <xs:element name="Current_Surrender_Index_20" type="xs:string"/>
+                    <xs:element name="Current_Net_Payment_Index_5" type="xs:string"/>
+                    <xs:element name="Current_Net_Payment_Index_10" type="xs:string"/>
+                    <xs:element name="Current_Net_Payment_Index_20" type="xs:string"/>
+                    <xs:element name="Unit_Charge" type="xs:string"/>
+                    <xs:element name="Initial_Premium_Due" type="xs:string"/>
+                    <xs:element name="Scanline" type="xs:string"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="Policy_Tables">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="Policy_Table" maxOccurs="unbounded">
+                      <xs:complexType>
+                        <xs:choice minOccurs="0" maxOccurs="unbounded">
+                          <xs:element name="GUID" type="xs:string"/>
+                          <xs:element name="Rider" type="xs:string"/>
+                          <xs:element name="Base_Rider_Flag" type="xs:string"/>
+                          <xs:element name="Plan_Code" type="xs:string"/>
+                          <xs:element name="Policy_Year" type="xs:string"/>
+                          <xs:element name="Calendar_Year" type="xs:string"/>
+                          <xs:element name="Attained_Age" type="xs:string"/>
+                          <xs:element name="Maximum_Annual_Premium" type="xs:string"/>
+                          <xs:element name="Maximum_Annualized_Premium" type="xs:string"/>
+                          <xs:element name="Maximum_Base_Annual_Premium" type="xs:string"/>
+                          <xs:element name="Maximum_Base_With_ROP" type="xs:string"/>
+                          <xs:element name="Maximum_Rider_Premium" type="xs:string"/>
+                          <xs:element name="Maximum_Annual_Premium_With_WOP" type="xs:string"/>
+                          <xs:element name="Annual_Premium_WOP" type="xs:string"/>
+                          <xs:element name="Annual_Premium_Child_Rider" type="xs:string"/>
+                          <xs:element name="Annual_Premium_ADB" type="xs:string"/>
+                          <xs:element name="Annual_Premium_PDD" type="xs:string"/>
+                          <xs:element name="Annual_Premium_GIB" type="xs:string"/>
+                          <xs:element name="Monthly_Premium_WOP" type="xs:string"/>
+                          <xs:element name="Monthly_Premium_Child_Rider" type="xs:string"/>
+                          <xs:element name="Monthly_Premium_ADB" type="xs:string"/>
+                          <xs:element name="Monthly_Premium_PDD" type="xs:string"/>
+                          <xs:element name="Monthly_Premium_GIB" type="xs:string"/>
+                          <xs:element name="ETI_Years" type="xs:string"/>
+                          <xs:element name="ETI_Days" type="xs:string"/>
+                          <xs:element name="Monthly_Current_COI" type="xs:string"/>
+                          <xs:element name="Monthly_Guaranteed_COI" type="xs:string"/>
+                          <xs:element name="Maximum_Surrender_Charge" type="xs:string"/>
+                          <xs:element name="Maximum_Base_Annual_Term" type="xs:string"/>
+                          <xs:element name="Maximum_Rider_Annual_Term" type="xs:string"/>
+                          <xs:element name="Guaranteed_EOY_Accumulation_Value" type="xs:string"/>
+                          <xs:element name="Annualized_WOP_Premium" type="xs:string"/>
+                          <xs:element name="Renewal_Premium_Base" type="xs:string"/>
+                          <xs:element name="Renewal_Premium_All" type="xs:string"/>
+                          <xs:element name="Rider_Type_Code" type="xs:string"/>
+                          <xs:element name="Paid_Up" type="xs:string"/>
+                          <xs:element name="ROP_Premium_Percentage" type="xs:string"/>
+                          <xs:element name="ROP_Save_Percentage" type="xs:string"/>
+                          <xs:element name="ROP_Benefit_Value" type="xs:string"/>
+                        </xs:choice>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="Extras">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="Extra" maxOccurs="unbounded">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="GUID" type="xs:string" minOccurs="0"/>
+                          <xs:element name="Sequence_Number" type="xs:string" minOccurs="0"/>
+                          <xs:element name="String_1" type="xs:string" minOccurs="0"/>
+                          <xs:element name="String_2" type="xs:string" minOccurs="0"/>
+                          <xs:element name="Date_1" type="xs:string" minOccurs="0"/>
+                          <xs:element name="Date_2" type="xs:string" minOccurs="0"/>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

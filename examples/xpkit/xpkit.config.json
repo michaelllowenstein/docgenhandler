@@ -1,0 +1,89 @@
+{
+  "_comment": "xpkit config for insurance policy XML. Paths are XPath 1.0; use the 'p' prefix for the policy namespace.",
+
+  "namespaces": { "p": "urn:example:policy:1.0" },
+  "record_xpath": "/p:PolicyBatch/p:Policy",
+  "record_id_xpath": "p:PolicyNumber",
+
+  "jdk_limits": {
+    "elementAttributeLimit": 10000,
+    "maxXMLNameLimit": 1000,
+    "maxOccurLimit": 5000
+  },
+
+  "validate": {
+    "root": "PolicyBatch",
+    "root_namespace": "urn:example:policy:1.0",
+    "xsd": "schema/policy.xsd",
+    "expected_encoding": "UTF-8",
+    "max_depth": 64,
+    "max_file_mb": 200,
+    "output_codepage": "cp1252",
+    "required_xpaths": ["p:PolicyNumber", "p:EffectiveDate", "p:Insured/p:Name", "p:Premium/p:Total"],
+    "unique_xpaths": ["p:PolicyNumber"],
+    "unique_scope": "file",
+    "fields": [
+      { "xpath": "p:PolicyNumber", "type": "regex", "pattern": "POL-\\d{4,10}", "required": true, "key": true },
+      { "xpath": "p:EffectiveDate", "type": "date", "format": "%Y-%m-%d", "required": true },
+      { "xpath": "p:ExpirationDate", "type": "date", "format": "%Y-%m-%d", "required": true },
+      { "xpath": "p:LineOfBusiness", "type": "enum", "values": ["AUTO", "HOME", "LIFE", "COMM"] },
+      { "xpath": "p:Insured/p:TaxId", "type": "regex", "pattern": "\\d{3}-\\d{2}-\\d{4}" },
+      { "xpath": "p:Insured/p:Address/p:State", "type": "regex", "pattern": "[A-Z]{2}" },
+      { "xpath": "p:Insured/p:Address/p:PostalCode", "type": "regex", "pattern": "\\d{5}(-\\d{4})?" },
+      { "xpath": "p:Insured/p:Name", "type": "string", "max_length": 60, "required": true },
+      { "xpath": "p:Coverages/p:Coverage/p:Premium", "type": "decimal" },
+      { "xpath": "p:Coverages/p:Coverage/@code", "type": "regex", "pattern": "[A-Z]{2,6}" }
+    ]
+  },
+
+  "rules": [
+    { "name": "effective-before-expiration",
+      "assert": "translate(p:EffectiveDate,'-','') < translate(p:ExpirationDate,'-','')" },
+    { "name": "premium-total-equals-coverage-sum",
+      "assert": "number(p:Premium/p:Total) - sum(p:Coverages/p:Coverage/p:Premium) < 0.005 and number(p:Premium/p:Total) - sum(p:Coverages/p:Coverage/p:Premium) > -0.005" },
+    { "name": "at-least-one-coverage",
+      "assert": "count(p:Coverages/p:Coverage) >= 1" },
+    { "name": "auto-has-liability",
+      "assert": "p:LineOfBusiness != 'AUTO' or p:Coverages/p:Coverage[@code='BI']" },
+    { "name": "deductible-below-limit", "level": "warning",
+      "assert": "not(p:Coverages/p:Coverage[number(p:Deductible) >= number(p:Limit)])" }
+  ],
+
+  "diff": {
+    "ignore_xpaths": [
+      "//GeneratedAt", "//JobId", "//ServerName", "//ProductVersion", "//*/@renderTime"
+    ],
+    "ignore_path_regex": [],
+    "sort_children": { "//Forms": "@id" },
+    "numeric_tolerance": 0.005,
+    "value_rules": [
+      { "_comment": "treat 12/31/2027 and 2027-12-31 as equal",
+        "pattern": "^(\\d{1,2})/(\\d{1,2})/(\\d{4})$", "replace": "\\3-\\1-\\2" },
+      { "pattern": "^(\\d{4})-(\\d)-", "replace": "\\1-0\\2-" },
+      { "pattern": "-(\\d)$", "replace": "-0\\1" }
+    ],
+    "compare_namespaces": false
+  },
+
+  "pairing": {
+    "rename": [
+      { "_comment": "strip job/timestamp tokens that differ per run, e.g. _J20261201083000",
+        "pattern": "_J\\d{14}", "replace": "" }
+    ],
+    "exclude": ["\\.log$", "(^|/)tmp/"]
+  },
+
+  "pdf": {
+    "ignore_text_regex": ["Printed on \\S+ \\S+", "Page \\d+ of \\d+"],
+    "ignore_fonts": false
+  },
+  "text": { "ignore_regex": ["^Run (started|finished):.*$", "^Elapsed:.*$"] },
+  "binary_mismatch_level": "warning",
+
+  "mask": [
+    { "xpath": "//p:Insured/p:Name", "as": "name" },
+    { "xpath": "//p:Insured/p:TaxId", "as": "digits" },
+    { "xpath": "//p:Insured/p:Address/p:Line1", "as": "hash" },
+    { "xpath": "//p:Insured/p:Address/p:Line2", "as": "hash" }
+  ]
+}

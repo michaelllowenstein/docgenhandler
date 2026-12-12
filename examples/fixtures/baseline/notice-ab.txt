@@ -1,0 +1,6 @@
+Policy notice notice-ab
+Customer: Alex Chen
+Alberta disclosure applies.
+Coverage:
+- Home
+- Equipment

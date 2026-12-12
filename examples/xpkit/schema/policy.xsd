@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Example policy-data schema. Replace with the XSD your xPression data
+     sources / customer data readers are built against. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns="urn:example:policy:1.0"
+           targetNamespace="urn:example:policy:1.0"
+           elementFormDefault="qualified">
+
+  <xs:element name="PolicyBatch">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="BatchHeader">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="BatchId" type="xs:string"/>
+              <xs:element name="CreatedAt" type="xs:dateTime"/>
+              <xs:element name="SourceSystem" type="xs:string"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Policy" type="PolicyType" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="PolicyType">
+    <xs:sequence>
+      <xs:element name="PolicyNumber" type="xs:string"/>
+      <xs:element name="LineOfBusiness">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="AUTO"/><xs:enumeration value="HOME"/>
+            <xs:enumeration value="LIFE"/><xs:enumeration value="COMM"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="EffectiveDate" type="xs:date"/>
+      <xs:element name="ExpirationDate" type="xs:date"/>
+      <xs:element name="Insured">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Name" type="xs:string"/>
+            <xs:element name="TaxId" type="xs:string" minOccurs="0"/>
+            <xs:element name="Address">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="Line1" type="xs:string"/>
+                  <xs:element name="Line2" type="xs:string" minOccurs="0"/>
+                  <xs:element name="City" type="xs:string"/>
+                  <xs:element name="State" type="xs:string"/>
+                  <xs:element name="PostalCode" type="xs:string"/>
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="Coverages">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Coverage" maxOccurs="unbounded">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="Limit" type="xs:decimal"/>
+                  <xs:element name="Deductible" type="xs:decimal" minOccurs="0"/>
+                  <xs:element name="Premium" type="xs:decimal"/>
+                </xs:sequence>
+                <xs:attribute name="code" type="xs:string" use="required"/>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="Premium">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Total" type="xs:decimal"/>
+            <xs:element name="Currency" type="xs:string"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="Forms" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Form" maxOccurs="unbounded">
+              <xs:complexType>
+                <xs:attribute name="id" type="xs:string" use="required"/>
+                <xs:attribute name="edition" type="xs:string"/>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+</xs:schema>

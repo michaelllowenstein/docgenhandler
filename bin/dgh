@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# dgh launcher for WSL / Linux / macOS. Uses .venv if present.
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export PYTHONPATH="$root${PYTHONPATH:+:$PYTHONPATH}"
+if [ -x "$root/.venv/bin/python" ]; then exec "$root/.venv/bin/python" -m docgenhandler "$@"; fi
+exec python3 -m docgenhandler "$@"

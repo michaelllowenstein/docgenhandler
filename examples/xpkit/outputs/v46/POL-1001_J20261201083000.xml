@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DocumentIndex>
+  <JobId>J20261201083000</JobId>
+  <ProductVersion>4.6</ProductVersion>
+  <GeneratedAt>2026-12-01T08:30:00</GeneratedAt>
+  <Document id="POL-1001" type="DEC_PAGE">
+    <PolicyNumber>POL-1001</PolicyNumber>
+    <EffectiveDate>01/01/2027</EffectiveDate>
+    <TotalPremium>1000.00</TotalPremium>
+    <PageCount>2</PageCount>
+    <Forms><Form id="PP0001"/><Form id="PP0301"/></Forms>
+    <Mailing><Zip>73301</Zip></Mailing>
+    <DeliveryChannel>PRINT</DeliveryChannel>
+  </Document>
+</DocumentIndex>

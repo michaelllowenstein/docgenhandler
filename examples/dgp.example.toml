@@ -1,0 +1,62 @@
+
+# docgenplus engagement rules. Copy to the engagement workspace (not the toolkit repo)
+# and adjust. Every mask is an expected difference you are choosing to hide: name it,
+# scope it, and list it in the evidence record so the client can see what was ignored.
+
+[compare]
+extensions = ["pdf", "txt", "xml"]
+binary_extensions = ["afp", "ps", "pcl", "docx", "rtf", "html"]   # byte-compared only
+template_pattern = '[A-Z]{1,6}-?\d{2,5}'   # first folder or file-name token = template ID
+newline = "normalize"        # "strict" when line endings are part of the contract
+max_pages = 500
+raster_dpi = 96              # 0 disables raster comparison
+raster_max_pixels = 0        # changed pixels allowed per page (one glyph is ~50 px at 96 dpi,
+                             # so a ratio-style tolerance can hide a changed digit)
+pixel_threshold = 32         # per-pixel delta (0-255) that counts as a change
+check_fonts = true
+diff_context = 3
+
+[xml]
+ignore_whitespace = true
+ignore_comments = true
+[xml.namespaces]
+# prefix = "uri" used by the XPath masks below; confirm real URIs from client schemas
+# pol = "urn:example:policy"
+
+# ---- text masks (TXT and PDF-extracted text) --------------------------------------
+[[mask.text]]
+name = "run-date"
+pattern = '\b(0[1-9]|1[0-2])/(0[1-9]|[12]\d|3[01])/20\d\d\b'
+replace = "<DATE>"
+templates = ["*"]
+
+[[mask.text]]
+name = "printed-timestamp"
+pattern = 'Printed on .*$'
+replace = "Printed on <TS>"
+
+# ---- raster region masks (PDF points from the top-left; 72 pt = 1 inch) ----------
+# Text masks do not reach the raster: a printed date changes pixels. Blank its box.
+[[mask.region]]
+name = "print-date-box"
+box = [400, 30, 590, 60]     # x0, y0, x1, y1
+page = 0                     # 0 = every page
+templates = ["*"]
+
+# ---- XML masks (XPath 1.0, matched nodes have their content replaced) -------------
+[[mask.xml]]
+name = "generation-time"
+xpath = "//*[local-name()='GeneratedAt'] | //@generatedAt"
+templates = ["*"]
+
+# ---- document-list import (dgp inventory import) ----------------------------------
+# Defaults match an xPression-style document list export. Map columns for other
+# repositories; any field of dgp.inventory.Profile can be overridden here.
+[inventory]
+# id = "DOCUMENT_ID"
+# name = "NAME"
+# category = "CATEGORY_NAME"
+# modified = "LAST_MODIFIED_TIME"
+# flags = ["NEEDS_COMPILE", "NEEDS_MIGRATION"]
+# sentinel_ids = ["0"]
+# jurisdiction = { NY = '(?i)(?<![a-z])ny(?![a-z])|new york|pre-?ny', FL = '(?i)\bFL\b' }

@@ -1,0 +1,78 @@
+# docgenhandler (`dgh`)
+
+One toolkit for the AAA Life xPression 4.6 SP1 to 23.4 SP1 upgrade. It runs beside OpenText xPression on the laptop (WSL), the jumpbox and the CloudPC, and covers what the vendor tools do not: test data, pre-flight checks, mapping, analogue composition, comparison and evidence, the migration path, environment audits, and a terminal dashboard of each day's progress.
+
+It merges docgenplus (dgp), xpkit, docgen-profiler and the tk tool registry into one Python package with one dependency (lxml). See [docs/ORIGINS.md](docs/ORIGINS.md) for what came from where.
+
+## Install
+
+Python 3.11 or newer.
+
+```
+PS>   powershell -ExecutionPolicy Bypass -File scripts\setup.ps1          # jumpbox / CloudPC
+PS>   powershell -ExecutionPolicy Bypass -File scripts\setup.ps1 -Wheels C:\dgh-wheels   # offline
+WSL$  scripts/setup.sh                                                    # laptop
+```
+
+Setup creates `.venv`, installs lxml (and pypdf if it can), runs `dgh doctor` and the test suite. Then use `.\dgh.ps1`, `dgh.cmd` or `bin/dgh` from the repo root. Without setup, `python -m docgenhandler` works from the repo root as long as lxml is installed.
+
+Set the mask salt once per user from the team vault (never in a file): `setx DGH_MASK_SALT "<value>"` or `export DGH_MASK_SALT=...`.
+
+## Daily use
+
+```
+dgh today            # snapshot + dashboard + stand-up draft
+dgh dash             # dashboard only (add --ascii on old consoles)
+dgh matrix add ...   # one row per template version x fixture x workflow x scenario
+dgh matrix set C0007 pass --baseline ... --evidence ...
+dgh log "text"       # journal line; most commands also log themselves
+dgh sync pack        # sealed zip for the other machine; `dgh sync apply` there
+```
+
+Runbooks: [build from scratch](runbooks/BUILD-FROM-SCRATCH.md), the [field guide of daily reps](runbooks/FIELD-GUIDE.md), and [the daily and per-stage procedures](runbooks/README.md). Shell helpers: `scripts/dgh-profile.ps1`, `scripts/dgh-aliases.sh`.
+
+## Command map
+
+| Area | Commands |
+|---|---|
+| Daily | `today`, `dash`, `snapshot`, `standup`, `log`, `sync pack/verify/plan/apply` |
+| Evidence | `matrix add/set/list/check/coverage`, `defects check`, `tracker init/status`, `jira summary` |
+| Pre-flight (xpkit) | `pf validate/profile/profile-diff/infer-xsd/normalize/split/mask/transform/diff/verify/manifest/regress/explain` |
+| Test data | `data synth/inject/scenarios/lab-corpus/lab-inject/lab-round/score` |
+| Mapping and migration | `map scaffold/apply/coverage`, `migrate plan`, `inventory import` |
+| Generation | `engine compose/parity` (XSLT analogue), `design/author/compose/respond` (CCM lab), `xsl lint/run`, `xml validate/diff` |
+| Comparison | `compare` (XML, PDF text, pages, raster), `pf verify` (pairs, pages, fonts, index, job summary) |
+| Operations | `audit plan/run/diff/demo`, `ops logscan/reconcile`, `doctor`, `gate`, `tools list/info/run/new` |
+
+Exit codes everywhere: `0` pass, `1` findings, `2` tool or input error.
+
+## Layout
+
+```
+docgenhandler/        the package (pure Python + lxml)
+engagements/aaalife/  the workspace: workspace.toml, preflight.toml, rules.toml, schemas, mapping,
+                      Jira exports, tracker (matrix, defects, inventory), journal, audit config
+runbooks/             daily/ and stages/
+tools/                small self-describing scripts (`dgh tools list`)
+examples/             fixtures and sample configs from the merged toolkits
+tests/                unittest suite: python -m unittest discover -s tests -t .
+scripts/              setup, offline wheels, robocopy/rsync sync
+bin/dgh, dgh.cmd, dgh.ps1   launchers
+```
+
+The workspace is found from `--ws PATH`, then `DGH_WORKSPACE`, then the nearest `workspace.toml` above the current folder, then `engagements/aaalife`. Every path in `workspace.toml` is relative, so the same checkout works on every machine.
+
+## Data rules
+
+- Real client files go in `engagements/aaalife/samples/raw/` and `corpus/`. Both are git-ignored and excluded from `dgh sync`.
+- Only masked (`dgh pf mask`) or synthetic (`dgh data synth`) data leaves the jumpbox.
+- Rehearsal defects (`dgh data inject`, `dgh gate`) never enter `tracker/defects.csv`, the matrix or Jira. The matrix check and the dashboard exclude them.
+- No credentials in any file. The audit reads SQL credentials from `DGP_SQL_USER` / `DGP_SQL_PASSWORD` in the shell.
+
+## Tests
+
+```
+python -m unittest discover -s tests -t .
+```
+
+106 tests: the 60 ported docgenplus, CCM-lab and audit tests plus 46 for the new modules. They run in a few seconds, write only to temporary folders, and skip PDF checks when Poppler or pypdf is missing.

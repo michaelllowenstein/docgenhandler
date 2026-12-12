@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Shape schema for the AAA Life "Print_Request" export (policy.xml family).
+  Purpose: a pre-flight gate: "does this XML parse and have the shape
+  xPression expects", not a full actuarial data-quality contract. Money and
+  rate fields are typed loosely (xs:string matching a numeric pattern) rather
+  than xs:decimal, because the real export mixes "0.00", "0.00000" and blank
+  conventions across fields; tightening that is a later increment, not a
+  blocker for catching truncation, missing sections, or malformed documents.
+
+  Derived from one real sample (T001, Letter_Code "Frantest_Pol": the
+  client's own test-fixture naming, not a live customer record) plus the
+  field list implied by docs/CCM_LAB.md and the open CORE-5xx/7xx tickets.
+  Extend the enumerations and add stricter types as more real exports confirm
+  them; see engagements/aaalife/README.md "Maintaining this schema".
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:simpleType name="moneyString">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="-?\d+(\.\d+)?"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="dateString">
+    <xs:restriction base="xs:string">
+      <!-- the export uses real calendar dates and the 1001-01-01 "no value" sentinel -->
+      <xs:pattern value="\d{4}-\d{2}-\d{2}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="anyFieldsType">
+    <xs:annotation><xs:documentation>Permissive bag of leaf fields for sections whose full field list isn't load-bearing for the parity gate (Company_Information, Agent, Calculated, etc.). Tightened incrementally.</xs:documentation></xs:annotation>
+    <xs:sequence>
+      <xs:any processContents="skip" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="partyType">
+    <xs:annotation><xs:documentation>Insured / Joint_Insured / Owner1 / Owner2 / Payor / Agent: person-shaped sections.</xs:documentation></xs:annotation>
+    <xs:sequence>
+      <xs:element name="Full_Name" type="xs:string" minOccurs="0"/>
+      <xs:element name="First_Name" type="xs:string" minOccurs="0"/>
+      <xs:element name="Last_Name" type="xs:string" minOccurs="0"/>
+      <xs:element name="Address_Line_1" type="xs:string" minOccurs="0"/>
+      <xs:element name="Address_Line_2" type="xs:string" minOccurs="0"/>
+      <xs:element name="City" type="xs:string" minOccurs="0"/>
+      <xs:element name="State" type="xs:string" minOccurs="0"/>
+      <xs:element name="Zip" type="xs:string" minOccurs="0"/>
+      <xs:element name="Gender_Code" minOccurs="0">
+        <xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="M"/><xs:enumeration value="F"/><xs:enumeration value="U"/></xs:restriction></xs:simpleType>
+      </xs:element>
+      <xs:element name="Date_Of_Birth" type="dateString" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="riderType">
+    <xs:sequence>
+      <xs:element name="Rider_Code" type="xs:string" minOccurs="0"/>
+      <xs:element name="Rider_Name" type="xs:string" minOccurs="0"/>
+      <xs:element name="Rider_Face_Amount" type="moneyString" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="policyTableType">
+    <xs:annotation><xs:documentation>One row per policy year. The real export carries ~30 actuarial fields per row; only the join keys are pinned here, the rest ride on xs:any so adding a column upstream never breaks this gate.</xs:documentation></xs:annotation>
+    <xs:sequence>
+      <xs:element name="Policy_Year" type="xs:positiveInteger" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="extraType">
+    <xs:sequence>
+      <xs:element name="GUID" type="xs:string" minOccurs="0"/>
+      <xs:element name="Sequence_Number" type="xs:nonNegativeInteger" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="printRequestType">
+    <xs:sequence>
+      <xs:element name="Company_Information" type="anyFieldsType" minOccurs="0"/>
+      <xs:element name="Contract" type="anyFieldsType" minOccurs="0"/>
+      <xs:element name="Base_Benefit" type="anyFieldsType" minOccurs="0"/>
+      <xs:element name="Riders" minOccurs="0">
+        <xs:complexType><xs:sequence>
+          <xs:element name="Rider" type="riderType" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence></xs:complexType>
+      </xs:element>
+      <xs:element name="Insured" type="partyType" minOccurs="0"/>
+      <xs:element name="Joint_Insured" type="partyType" minOccurs="0"/>
+      <xs:element name="Owner1" type="partyType" minOccurs="0"/>
+      <xs:element name="Owner2" type="partyType" minOccurs="0"/>
+      <xs:element name="Payor" type="partyType" minOccurs="0"/>
+      <xs:element name="Agent" type="partyType" minOccurs="0"/>
+      <xs:element name="Calculated" type="anyFieldsType" minOccurs="0"/>
+      <xs:element name="Policy_Tables" minOccurs="0">
+        <xs:complexType><xs:sequence>
+          <xs:element name="Policy_Table" type="policyTableType" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence></xs:complexType>
+      </xs:element>
+      <xs:element name="Extras" minOccurs="0">
+        <xs:complexType><xs:sequence>
+          <xs:element name="Extra" type="extraType" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence></xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="Form_Number" type="xs:string" use="optional"/>
+  </xs:complexType>
+
+  <xs:element name="Print_Requests">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Print_Request" type="printRequestType" minOccurs="1" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

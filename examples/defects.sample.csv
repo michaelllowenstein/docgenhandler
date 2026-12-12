@@ -1,0 +1,6 @@
+id,templates,root_cause,severity,status,found_in,observed,expected,remediation,evidence,fix_ref,opened,closed
+D001,T001-T005,field_mapping,high,open,candidate-build,Empty customer name,Approved name,Correct XPath to customer name,reports/2026-12-15-r1/parity/parity.json,,2026-12-15,
+D002,T006-T010,namespace_drift,high,open,candidate-build,Empty policy number,Approved policy number,Map policy element to the v2 namespace,reports/2026-12-15-r1/parity/parity.json,,2026-12-15,
+D003,T011-T015,rounding_precision,high,open,candidate-build,Premium rounded to whole dollars,Two decimal places,Restore format-number picture,reports/2026-12-15-r1/parity/parity.json,,2026-12-15,
+D004,T016-T020,conditional_logic,high,open,candidate-build,Active customer marked ineligible,Active customer eligible,Correct eligibility test expression,reports/2026-12-15-r1/parity/parity.json,,2026-12-15,
+D005,T021-T025,malformed_xpath,critical,open,candidate-build,Template compilation fails,Successful compilation,Fix unbalanced predicate,dgp xsl lint output,,2026-12-15,

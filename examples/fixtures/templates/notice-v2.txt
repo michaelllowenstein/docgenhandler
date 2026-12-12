@@ -1,0 +1,5 @@
+Policy notice {{ID}}
+Customer: {{NAME}}
+{{DISCLOSURE}}
+Coverage:
+{{ITEMS}}

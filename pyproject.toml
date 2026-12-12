@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "docgenhandler"
+dynamic = ["version"]
+description = "dgh: the toolkit that runs beside OpenText xPression for the 4.6 SP1 -> 23.4 SP1 migration"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["lxml>=5"]
+
+[project.optional-dependencies]
+pdf = ["pypdf>=4"]
+
+[project.scripts]
+dgh = "docgenhandler.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "docgenhandler.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["docgenhandler*"]

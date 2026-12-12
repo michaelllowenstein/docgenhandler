@@ -1,0 +1,5 @@
+Policy notice notice-on
+Customer: Renée Roy
+Ontario disclosure applies.
+Coverage:
+- Vehicle

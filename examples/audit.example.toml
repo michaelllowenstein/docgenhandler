@@ -1,0 +1,103 @@
+# Environment audit: copy to your engagement workspace (never commit client hosts or secrets here)
+# and run:  dgp audit plan audit.toml   then   dgp audit run audit.toml --out runs/audit-$(date +%Y%m%d-%H%M)
+#
+# Every check is read-only. Secrets come from environment variables named in the check
+# (user_env / password_env); the report records only the variable names.
+# Common keys on every check: id, type, title, refs (Jira keys), tags, depends_on, timeout,
+# severity ("fail" or "warn"), note. Unknown keys are rejected so typos cannot hide a check.
+
+[audit]
+name = "app-dev"
+environment = "DEV"
+timeout = 5          # seconds per network check
+jobs = 8             # checks run in parallel when independent
+ca_file = ""         # corporate root CA bundle (PEM) so TLS checks can verify; see docs/ENV_AUDIT.md
+
+[vars]               # ${name} is substituted everywhere; override with --var name=value
+app = "app01.example.internal"
+app_ip = "192.0.2.10"
+https_port = "9443"
+db = "sql01.example.internal"
+share = "/mnt/fileserver"
+
+[[check]]
+id = "dns-app"
+type = "dns"
+title = "App server resolves to its documented address"
+host = "${app}"
+expect = ["${app_ip}"]
+tags = ["network"]
+
+[[check]]
+id = "tcp-app-https"
+type = "tcp"
+host = "${app}"
+port = "${https_port}"
+depends_on = ["dns-app"]
+tags = ["network"]
+
+[[check]]
+id = "tls-app"
+type = "tls"
+host = "${app}"
+port = "${https_port}"
+warn_days = 30
+expect_names = ["${app}"]
+depends_on = ["tcp-app-https"]
+tags = ["tls"]
+
+[[check]]
+id = "http-app"
+type = "http"
+url = "https://${app}:${https_port}/"
+expect_status = [200, 302, 401, 403, 404]   # "the server answers"; tighten per context root
+verify = true
+depends_on = ["tcp-app-https"]
+tags = ["http"]
+
+[[check]]
+id = "liberty-version"
+type = "file"
+title = "Liberty product version"
+path = "${share}/wlp/lib/versions/openliberty.properties"
+pattern = 'com\.ibm\.websphere\.productVersion=(\S+)'
+expect = '25\.0\.0\.12'
+tags = ["runtime"]
+
+[[check]]
+id = "jdk-version"
+type = "file"
+title = "JDK release"
+path = "${share}/jdk/release"
+pattern = 'JAVA_VERSION="([^"]+)"'
+expect = '21(\..*)?'
+tags = ["runtime"]
+
+[[check]]
+id = "sql-version"
+type = "sql"
+host = "${db}"
+port = 1433
+database = "master"
+query = "SELECT @@VERSION"
+pattern = 'Microsoft SQL Server (\d+)'
+user_env = "DGP_SQL_USER"
+password_env = "DGP_SQL_PASSWORD"
+tags = ["database"]
+
+[[check]]
+id = "share-input"
+type = "dir"
+path = "${share}/Input"
+tags = ["share"]
+
+[[check]]
+id = "app-logs"
+type = "log"
+path = "${share}/logs"
+glob = "*.log"
+max_age_hours = 24
+patterns = [
+  { name = "errors", regex = '\bE\b|ERROR', max = 50 },
+]
+tags = ["logs"]
