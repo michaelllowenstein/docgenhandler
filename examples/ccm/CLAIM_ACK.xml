@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<template xmlns="urn:docgenplus:ccm:1" id="CLAIM_ACK" version="3">
+  <block id="header" version="2">
+    <p><b>Example Mutual Life Insurance Company</b></p>
+    <p>Claims Department, PO Box 1000, Springfield</p>
+  </block>
+  <block id="ack-standard" version="4">
+    <p>We received your claim <field select="/record/claim/id"/> for policy <field select="/record/policy/number"/> on <field select="/record/claim/received" format="date"/>. The benefit amount under review is <field select="/record/claim/amount" format="money"/>.</p>
+  </block>
+  <block id="ack-missing-docs" version="1">
+    <p>To finish our review we still need: <field select="/record/claim/missing/item[1]"/>. Please send it within 30 days.</p>
+  </block>
+  <block id="ack-expedited" version="1">
+    <p>Because of the claim amount, it qualifies for expedited review.</p>
+  </block>
+  <block id="ny-notice" version="1">
+    <p>New York residents: you may contact the Department of Financial Services about this claim.</p>
+  </block>
+  <block id="closing" version="1">
+    <p>Sincerely,</p>
+    <p>Claims Examiner</p>
+  </block>
+  <section id="header" type="locked" block="header"/>
+  <section id="date" type="field" format="date" select="/record/letter/date"/>
+  <section id="greeting" type="field" select="concat('Dear ', /record/holder/name, ',')"/>
+  <section id="body" type="choice" min="1" max="2">
+    <option block="ack-standard"/>
+    <option when="count(/record/claim/missing/item) &gt; 0" block="ack-missing-docs"/>
+    <option when="/record/claim/amount &lt; 5000" block="ack-expedited"/>
+  </section>
+  <section id="note" type="editable" max-chars="800"/>
+  <section id="ny-notice" type="locked" when="/record/policy/state = 'NY'" block="ny-notice"/>
+  <section id="closing" type="locked" block="closing"/>
+  <route to="compliance" when="/document/section[@id='note'][normalize-space()]"/>
+  <route to="ny-review" when="/document/section[@id='ny-notice']"/>
+</template>

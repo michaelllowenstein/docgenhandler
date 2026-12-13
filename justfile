@@ -10,17 +10,34 @@ set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-ExecutionPoli
 
 dgh := if os_family() == "windows" { '.\dgh.cmd' } else { "bin/dgh" }
 
-# one line per recipe
-default:
-    @{{dgh}} flow list
+py := if os_family() == "windows" { if path_exists(".venv/Scripts/python.exe") == "true" { '.venv\Scripts\python.exe' } else { "py -3" } } else { if path_exists(".venv/bin/python") == "true" { ".venv/bin/python" } else { "python3" } }
 
 # one line per recipe
+default: list
+
+# one line per recipe (on failure, checks whether the checkout is a partial update)
+[unix]
 list:
-    @{{dgh}} flow list
+    @{{dgh}} flow list || {{py}} -m docgenhandler.release --after-failure
+
+# one line per recipe (on failure, checks whether the checkout is a partial update)
+[windows]
+list:
+    @{{dgh}} flow list; if ($LASTEXITCODE -ne 0) { {{py}} -m docgenhandler.release --after-failure; exit 2 }
 
 # the developer guide: every recipe, its responsibility, parameters and steps
+[unix]
 guide FLOW="":
-    @{{dgh}} flow guide {{FLOW}}
+    @{{dgh}} flow guide {{FLOW}} || {{py}} -m docgenhandler.release --after-failure
+
+# the developer guide: every recipe, its responsibility, parameters and steps
+[windows]
+guide FLOW="":
+    @{{dgh}} flow guide {{FLOW}}; if ($LASTEXITCODE -ne 0) { {{py}} -m docgenhandler.release --after-failure; exit 2 }
+
+# does this checkout match the release manifest (detects half-applied updates)
+doctor-tree:
+    @{{py}} -m docgenhandler.release
 
 # create .venv, install lxml (+pypdf), editable install, doctor, tests
 [windows]

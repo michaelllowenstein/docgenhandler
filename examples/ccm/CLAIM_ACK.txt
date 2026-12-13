@@ -1,0 +1,35 @@
+---
+id: CLAIM_ACK
+version: 3
+---
+# locked header version=2
+**Example Mutual Life Insurance Company**
+
+Claims Department, PO Box 1000, Springfield
+
+# field date format=date
+/record/letter/date
+
+# field greeting
+concat('Dear ', /record/holder/name, ',')
+
+# choice body min=1 max=2
+## option ack-standard version=4
+We received your claim {{/record/claim/id}} for policy {{/record/policy/number}} on {{/record/claim/received|date}}. The benefit amount under review is {{/record/claim/amount|money}}.
+## option ack-missing-docs when="count(/record/claim/missing/item) > 0"
+To finish our review we still need: {{/record/claim/missing/item[1]}}. Please send it within 30 days.
+## option ack-expedited when="/record/claim/amount < 5000"
+Because of the claim amount, it qualifies for expedited review.
+
+# editable note max-chars=800
+
+# locked ny-notice when="/record/policy/state = 'NY'"
+New York residents: you may contact the Department of Financial Services about this claim.
+
+# locked closing
+Sincerely,
+
+Claims Examiner
+
+# route compliance when="/document/section[@id='note'][normalize-space()]"
+# route ny-review when="/document/section[@id='ny-notice']"

@@ -1,0 +1,69 @@
+# AAA Life xPression 4.6 SP1 -> 23.4 SP1 P03 engagement workspace.
+# Every path is relative to this folder, so the repo works unchanged on the laptop, jumpbox and CloudPC.
+# No secrets here: SQL credentials come from DGP_SQL_USER / DGP_SQL_PASSWORD, the mask salt from DGH_MASK_SALT.
+
+[workspace]
+name = "AAA Life xPression 23.4 upgrade (CORE-544)"
+deadline = "2026-12-31"
+start = "2026-12-01"
+target_templates = 100          # CONFIRM against the approved inventory; the matrix denominator
+epic = "CORE-544"
+team = ["Michael Lowenstein", "Francesca Carillo", "Larry Mangum", "Suzanne Mecham", "Oscar Coronado"]
+
+[paths]
+rules = "rules.toml"                         # dgh compare masks (GUID, point-of-print date, next debit date)
+preflight = "preflight.toml"                 # dgh pf validate / verify / mask config for Print_Request XML
+xsd = "schemas/print_request.inferred.xsd"   # inferred from the masked sample; review before gating on it
+mapping = "mapping/print_request.scaffold.csv"
+tracker = "tracker"                          # inventory.csv + defects.csv (client defects only)
+matrix = "tracker/validation-matrix.csv"     # the 02-template-validation-matrix contract
+doclist = "samples/likely_active_docs.csv"   # repository document list export
+baseline = "corpus/baseline"                 # real 4.6 SP1 outputs, T0xx/ folders (gitignored)
+candidate = "corpus/candidate"               # real 23.4 outputs, same layout (gitignored)
+reports = "reports"                          # every run writes a new folder here (gitignored)
+journal = "journal"                          # events.jsonl + snapshots.csv (committed, merges on sync)
+audit = "audit/dev.toml"
+jira = ["jira/core_technology_2026-12-09.csv", "jira/outstanding_2026-12-11.csv"]
+
+# Promotion gates from the Dec 9 status runbook, in order. `depends` keys must close first.
+[[gate]]
+order = 1
+key = "CORE-588"
+title = "Close DEV validation"
+depends = ["CORE-702", "CORE-706", "CORE-707", "CORE-708"]
+
+[[gate]]
+order = 2
+key = "CORE-709"
+title = "Rehearse repository restore and schema upgrade in DEV"
+
+[[gate]]
+order = 3
+key = "CORE-712"
+title = "Build TEST and prove promotion readiness"
+
+[[gate]]
+order = 4
+key = "CORE-713"
+title = "Validate authoring clients"
+depends = ["CORE-710"]
+
+[[gate]]
+order = 5
+key = "CORE-714"
+title = "TEST performance and exit"
+
+[[gate]]
+order = 6
+key = "CORE-715"
+title = "UAT (four business days) and go/no-go"
+
+[[gate]]
+order = 7
+key = "CORE-717"
+title = "Production cutover with rollback"
+
+[[gate]]
+order = 8
+key = "CORE-716"
+title = "Handover to Operations"

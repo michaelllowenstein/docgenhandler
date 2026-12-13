@@ -7,9 +7,11 @@
 
 ifeq ($(OS),Windows_NT)
   DGH := dgh.cmd
+  PY := $(if $(wildcard .venv/Scripts/python.exe),.venv\Scripts\python.exe,py -3)
   SETUP := powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1
 else
   DGH := bin/dgh
+  PY := $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
   SETUP := scripts/setup.sh
 endif
 
@@ -23,13 +25,17 @@ FLOWS := open-day close-day dash standup sync-out sync-in note case \
   stage-compare stage-triage stage-signoff stage-promote audit gate gates practice
 
 .DEFAULT_GOAL := help
-.PHONY: help list guide setup test sync-files $(FLOWS)
+.PHONY: help list guide doctor-tree setup test sync-files $(FLOWS)
 
+# if dgh cannot run a flow, check whether the checkout is a partial update (exit stays non-zero)
 help list:
-	@$(DGH) flow list
+	@$(DGH) flow list || $(PY) -m docgenhandler.release --after-failure
 
 guide:
-	@$(DGH) flow guide $(if $(FLOW),$(FLOW),)
+	@$(DGH) flow guide $(if $(FLOW),$(FLOW),) || $(PY) -m docgenhandler.release --after-failure
+
+doctor-tree:
+	@$(PY) -m docgenhandler.release
 
 setup:
 	$(SETUP)

@@ -382,7 +382,9 @@ def xml_files(paths: list[str | Path], pattern: str = "*.xml") -> list[Path]:
     out: list[Path] = []
     for p in map(Path, paths):
         if p.is_dir():
-            out += sorted(x for x in p.rglob(pattern) if x.is_file())
+            # a folder scan never descends into a `raw` folder (real client data) unless you point at it
+            out += sorted(x for x in p.rglob(pattern) if x.is_file()
+                          and "raw" not in x.relative_to(p).parts[:-1])
         elif p.is_file():
             out.append(p)
         else:

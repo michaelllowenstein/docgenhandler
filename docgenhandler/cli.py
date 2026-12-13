@@ -12,6 +12,7 @@ Ops:        dgh audit plan|run|diff|demo   dgh ops logscan|reconcile   dgh tools
 Exit codes everywhere: 0 pass, 1 findings, 2 usage/input/tool error.
 Run `dgh COMMAND -h` for options. Workspace: --ws PATH, DGH_WORKSPACE, or engagements/aaalife.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -20,9 +21,23 @@ import json
 import sys
 from pathlib import Path
 
-from . import __version__, commands, compare, config, doctor, inventory, normalize, tracker, xmlkit
+from . import (
+    __version__,
+    commands,
+    compare,
+    config,
+    doctor,
+    inventory,
+    normalize,
+    tracker,
+    xmlkit,
+)
 from .ccm import author, batch, engine, model, respond
-from .audit import config as audit_config, report as audit_report, runner as audit_runner
+from .audit import (
+    config as audit_config,
+    report as audit_report,
+    runner as audit_runner,
+)
 
 
 def _print(obj) -> None:
@@ -41,13 +56,42 @@ def cmd_doctor(a) -> int:
         print(f"{'os':10} {env['os']}  wsl={env['wsl']}  fonts={env['fonts']['count']}")
         if missing:
             print("missing required: " + ", ".join(missing))
+    # which code is actually running, and does the tree match the release it claims to be a part of>
+    import docgenhandler
+    from . import release, workspace
+
+    pkg = Path(docgenhandler.__file__).resolve().parent
+    print(f"{'dgh':10} {docgenhandler.__version__}  {pkg}")
+    if pkg.parent != workspace.REPO:
+        print(
+            f"WARNING: running a copy outside this repo; reinstall with `pip install -e .`"
+        )
+    rel = release.check(workspace.REPO)
+    if "error" in rel:
+        print(f"{'release':10} {rel['error']}")
+    elif rel["missing"] or rel["differs"]:
+        print(
+            f"{'release':10} tree does NOT match release {rel['version']}: "
+            f"{len(rel['differs'])} file(s) differ, {len(rel['missing'])} missing"
+        )
+        for f in (rel["missing"] + rel["differs"])[:15]:
+            print(f"{'':10}   {f}")
+        print(
+            f"{'':10} a partial update? re-extract with overwrite (unzip -o) or git pull, then rerun dgh doctor"
+        )
+        return 2 if a.require else 1
+    else:
+        print(f"{'release':10} tree matches release {rel['version']}")
     return 2 if (a.require and missing) else 0
 
 
 def cmd_xml_validate(a) -> int:
     problems = []
     for f in a.files:
-        problems += [p.as_dict() for p in xmlkit.validate(Path(f), Path(a.xsd) if a.xsd else None)]
+        problems += [
+            p.as_dict()
+            for p in xmlkit.validate(Path(f), Path(a.xsd) if a.xsd else None)
+        ]
     _print({"files": len(a.files), "valid": not problems, "problems": problems})
     return 1 if problems else 0
 
@@ -55,7 +99,9 @@ def cmd_xml_validate(a) -> int:
 def cmd_xml_diff(a) -> int:
     rules = config.load(Path(a.rules) if a.rules else None)
     template = a.template or rules.template_of(Path(a.baseline).name)
-    result = xmlkit.diff_files(Path(a.baseline), Path(a.candidate), rules.xml_options(template))
+    result = xmlkit.diff_files(
+        Path(a.baseline), Path(a.candidate), rules.xml_options(template)
+    )
     _print(result)
     return 0 if result["equal"] else 1
 
@@ -69,7 +115,9 @@ def cmd_xsl_lint(a) -> int:
 
 def cmd_xsl_run(a) -> int:
     params = dict(p.split("=", 1) for p in a.param)
-    messages = xmlkit.transform(Path(a.stylesheet), Path(a.input), Path(a.output), params)
+    messages = xmlkit.transform(
+        Path(a.stylesheet), Path(a.input), Path(a.output), params
+    )
     for m in messages:
         print(m, file=sys.stderr)
     return 0
@@ -92,7 +140,9 @@ def cmd_compare(a) -> int:
     out = Path(a.out)
     if out.exists():
         raise FileExistsError(f"Report directory exists: {out}")
-    report = compare.compare(Path(a.baseline), Path(a.candidate), rules, out / "artifacts")
+    report = compare.compare(
+        Path(a.baseline), Path(a.candidate), rules, out / "artifacts"
+    )
     compare.write_report(report, out)
     print(compare.markdown(report))
     if report["errors"]:
@@ -140,12 +190,21 @@ def _render(draft, how: str) -> str:
 
 def cmd_design_preview(a) -> int:
     pkg = model.load(Path(a.package))
-    choices = {k: [x for x in v.split(",") if x] for k, v in _pairs(a.choose, "--choose").items()} or None
-    if choices is not None:   # untouched choice sections keep their defaults
+    choices = {
+        k: [x for x in v.split(",") if x]
+        for k, v in _pairs(a.choose, "--choose").items()
+    } or None
+    if choices is not None:  # untouched choice sections keep their defaults
         record = xmlkit.parse(Path(a.record))
-        defaults = {s.id: engine.eligible(s, record)[:s.max] for s in pkg.sections if s.type == "choice"}
+        defaults = {
+            s.id: engine.eligible(s, record)[: s.max]
+            for s in pkg.sections
+            if s.type == "choice"
+        }
         choices = defaults | choices
-    draft = engine.assemble(pkg, xmlkit.parse(Path(a.record)), choices, _pairs(a.edit, "--edit"))
+    draft = engine.assemble(
+        pkg, xmlkit.parse(Path(a.record)), choices, _pairs(a.edit, "--edit")
+    )
     sys.stdout.write(_render(draft, a.format))
     routes = engine.routes(pkg, draft)
     if routes:
@@ -165,8 +224,12 @@ def cmd_author_compile(a) -> int:
 
 def cmd_compose(a) -> int:
     pkg = model.load(Path(a.package))
-    result = batch.compose(pkg, batch.records_from(Path(a.records), a.id_field), Path(a.out),
-                           tuple(f for f in a.formats.split(",") if f))
+    result = batch.compose(
+        pkg,
+        batch.records_from(Path(a.records), a.id_field),
+        Path(a.out),
+        tuple(f for f in a.formats.split(",") if f),
+    )
     _print(result)
     return 1 if result["rejected"] else 0
 
@@ -200,8 +263,12 @@ def cmd_respond(a) -> int:
         _print(respond.show(respond.load(store, case_id)))
     elif a.action == "edit":
         if len(rest) != 1 or (a.text is None) == (a.file is None):
-            raise ValueError("respond edit CASE SECTION with exactly one of --text or --file")
-        text = a.text if a.text is not None else Path(a.file).read_text(encoding="utf-8")
+            raise ValueError(
+                "respond edit CASE SECTION with exactly one of --text or --file"
+            )
+        text = (
+            a.text if a.text is not None else Path(a.file).read_text(encoding="utf-8")
+        )
         respond.edit(case, rest[0], text, actor)
         _print(respond.show(respond.load(store, case_id)))
     elif a.action == "submit":
@@ -257,17 +324,27 @@ def _vars(pairs: list[str]) -> dict[str, str]:
 def cmd_audit_plan(a) -> int:
     cfg = audit_config.load(a.config, _vars(a.var))
     checks = audit_runner.select(cfg, a.only, a.skip)
-    print(f"{cfg.name} ({cfg.environment or '-'}): {len(checks)} of {len(cfg.checks)} checks, read-only")
+    print(
+        f"{cfg.name} ({cfg.environment or '-'}): {len(checks)} of {len(cfg.checks)} checks, read-only"
+    )
     for c in checks:
-        target = c.params.get("host") or c.params.get("url") or c.params.get("path") or " ".join(c.params.get("argv", []))
+        target = (
+            c.params.get("host")
+            or c.params.get("url")
+            or c.params.get("path")
+            or " ".join(c.params.get("argv", []))
+        )
         port = f":{c.params['port']}" if "port" in c.params else ""
         dep = f"  after {','.join(c.depends_on)}" if c.depends_on else ""
-        print(f"  {c.id:<28} {c.type:<8} {str(target) + port:<52} {','.join(c.refs)}{dep}")
+        print(
+            f"  {c.id:<28} {c.type:<8} {str(target) + port:<52} {','.join(c.refs)}{dep}"
+        )
     return 0
 
 
 def cmd_audit_run(a) -> int:
     import datetime as dt
+
     out = Path(a.out)
     if out.exists():
         raise ValueError(f"{out} exists; every audit run writes to a new folder")
@@ -279,14 +356,21 @@ def cmd_audit_run(a) -> int:
 
     def progress(c, r):
         if not a.quiet:
-            print(f"  {audit_report.ICON[r.status]:<5} {c.id:<28} {r.summary}", file=sys.stderr, flush=True)
+            print(
+                f"  {audit_report.ICON[r.status]:<5} {c.id:<28} {r.summary}",
+                file=sys.stderr,
+                flush=True,
+            )
 
     results = audit_runner.run(cfg, checks, a.jobs, progress=progress)
     rep = audit_report.build(cfg, checks, results, started, __version__)
     audit_report.write(rep, out)
     c = rep["counts"]
-    print(f"{audit_report.ICON[rep['overall']]}: " + ", ".join(f"{c[s]} {s}" for s in audit_report.ORDER if c.get(s))
-          + f"  ->  {out / 'report.html'}")
+    print(
+        f"{audit_report.ICON[rep['overall']]}: "
+        + ", ".join(f"{c[s]} {s}" for s in audit_report.ORDER if c.get(s))
+        + f"  ->  {out / 'report.html'}"
+    )
     bad = {"fail", "error"} | ({"warn"} if a.strict else set())
     return 1 if any(r.status in bad for r in results) else 0
 
@@ -298,24 +382,41 @@ def cmd_audit_diff(a) -> int:
     if a.json:
         _print(d)
     else:
-        print(f"{d['a']['audit']} {d['a']['started']}  ->  {d['b']['audit']} {d['b']['started']}")
+        print(
+            f"{d['a']['audit']} {d['a']['started']}  ->  {d['b']['audit']} {d['b']['started']}"
+        )
         for ch in d["changes"]:
-            print(f"  {ch['change']:<10} {ch['id']:<28} {ch.get('from')} -> {ch.get('to')}")
+            print(
+                f"  {ch['change']:<10} {ch['id']:<28} {ch.get('from')} -> {ch.get('to')}"
+            )
             for f, (x, y) in ch.get("fields", {}).items():
                 print(f"             {f}: {x} -> {y}")
         print(f"{len(d['changes'])} change(s)")
-    return 1 if any(ch["change"] in ("regressed", "removed") for ch in d["changes"]) else 0
+    return (
+        1 if any(ch["change"] in ("regressed", "removed") for ch in d["changes"]) else 0
+    )
 
 
 def build() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="dgh", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--ws", help="workspace folder (default: DGH_WORKSPACE, nearest workspace.toml, engagements/aaalife)")
-    p.add_argument("--version", action="version", version=f"docgenhandler {__version__}")
+    p = argparse.ArgumentParser(
+        prog="dgh",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    p.add_argument(
+        "--ws",
+        help="workspace folder (default: DGH_WORKSPACE, nearest workspace.toml, engagements/aaalife)",
+    )
+    p.add_argument(
+        "--version", action="version", version=f"docgenhandler {__version__}"
+    )
     sub = p.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("doctor")
     s.add_argument("--json", action="store_true")
-    s.add_argument("--require", action="store_true", help="exit 2 if a required tool is missing")
+    s.add_argument(
+        "--require", action="store_true", help="exit 2 if a required tool is missing"
+    )
     s.set_defaults(fn=cmd_doctor)
 
     xml = sub.add_parser("xml").add_subparsers(dest="xcmd", required=True)
@@ -364,7 +465,9 @@ def build() -> argparse.ArgumentParser:
     s.add_argument("--rules")
     s.set_defaults(fn=cmd_inventory_import)
 
-    de = sub.add_parser("design", help="template packages: lint, inspect, preview").add_subparsers(dest="dcmd", required=True)
+    de = sub.add_parser(
+        "design", help="template packages: lint, inspect, preview"
+    ).add_subparsers(dest="dcmd", required=True)
     s = de.add_parser("lint")
     s.add_argument("files", nargs="+")
     s.set_defaults(fn=cmd_design_lint)
@@ -379,7 +482,9 @@ def build() -> argparse.ArgumentParser:
     s.add_argument("--edit", action="append", default=[], metavar="SECTION=text")
     s.set_defaults(fn=cmd_design_preview)
 
-    au = sub.add_parser("author", help="compile plain-text templates").add_subparsers(dest="acmd", required=True)
+    au = sub.add_parser("author", help="compile plain-text templates").add_subparsers(
+        dest="acmd", required=True
+    )
     s = au.add_parser("compile")
     s.add_argument("source")
     s.add_argument("output")
@@ -394,8 +499,23 @@ def build() -> argparse.ArgumentParser:
     s.set_defaults(fn=cmd_compose)
 
     s = sub.add_parser("respond", help="interactive cases with review and audit")
-    s.add_argument("action", choices=["new", "show", "choose", "edit", "preview", "submit", "return", "approve",
-                                      "issue", "cancel", "verify", "replay"])
+    s.add_argument(
+        "action",
+        choices=[
+            "new",
+            "show",
+            "choose",
+            "edit",
+            "preview",
+            "submit",
+            "return",
+            "approve",
+            "issue",
+            "cancel",
+            "verify",
+            "replay",
+        ],
+    )
     s.add_argument("args", nargs="*")
     s.add_argument("--store", required=True)
     s.add_argument("--actor")
@@ -405,16 +525,26 @@ def build() -> argparse.ArgumentParser:
     s.add_argument("--out")
     s.add_argument("--package")
     s.add_argument("--format", choices=["txt", "html", "xml"], default="txt")
-    s.add_argument("--all", action="store_true", help="replay every case, not only issued ones")
+    s.add_argument(
+        "--all", action="store_true", help="replay every case, not only issued ones"
+    )
     s.set_defaults(fn=cmd_respond)
 
-    au = sub.add_parser("audit", help="read-only environment audit").add_subparsers(dest="aucmd", required=True)
+    au = sub.add_parser("audit", help="read-only environment audit").add_subparsers(
+        dest="aucmd", required=True
+    )
     for name in ("plan", "run"):
         s = au.add_parser(name)
         s.add_argument("config")
-        s.add_argument("--only", action="append", help="check id, tag or Jira key (repeatable)")
-        s.add_argument("--skip", action="append", help="check id, tag or Jira key (repeatable)")
-        s.add_argument("--var", action="append", help="override a [vars] entry: NAME=VALUE")
+        s.add_argument(
+            "--only", action="append", help="check id, tag or Jira key (repeatable)"
+        )
+        s.add_argument(
+            "--skip", action="append", help="check id, tag or Jira key (repeatable)"
+        )
+        s.add_argument(
+            "--var", action="append", help="override a [vars] entry: NAME=VALUE"
+        )
         if name == "run":
             s.add_argument("--out", required=True)
             s.add_argument("--jobs", type=int)

@@ -553,6 +553,49 @@ def cmd_tools(a) -> int:
     return toolbox.run(a.name, a.args)
 
 
+def cmd_selftest(a) -> int:
+    import unittest
+    root = workspace.REPO
+    if not (root / "tests").is_dir():
+        raise OSError(f"no tests/ folder under {root} (selftest needs the repo checkout)")
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    suite = unittest.defaultTestLoader.discover(str(root / "tests"), top_level_dir=str(root))
+    res = unittest.TextTestRunner(verbosity=2 if a.verbose else 1).run(suite)
+    return 0 if res.wasSuccessful() else 1
+
+
+def cmd_flow(a) -> int:
+    from . import flows
+    ws = _ws_or_none(a)
+    if a.name in (None, "list"):
+        sys.stdout.write(flows.listing())
+        return 0
+    if a.name == "export":
+        kind = a.assign[0] if a.assign else ""
+        if kind not in ("make", "just"):
+            raise ValueError("usage: dgh flow export make|just [--write]")
+        text = flows.export_make() if kind == "make" else flows.export_just()
+        if a.write:
+            target = workspace.REPO / ("Makefile" if kind == "make" else "justfile")
+            target.write_text(text, encoding="utf-8", newline="\n")
+            print(f"wrote {target}")
+        else:
+            sys.stdout.write(text)
+        return 0
+    if a.name == "guide":
+        target = a.assign[0] if a.assign and "=" not in a.assign[0] else None
+        if not target:
+            target = flows.parse_assignments([x for x in a.assign if "=" in x]).get("FLOW") or None
+        sys.stdout.write(flows.guide(ws, target))
+        return 0
+    if a.name not in flows.BY_NAME:
+        raise ValueError(f"no flow {a.name!r}; run: dgh flow list")
+    given = flows.parse_assignments(a.assign)
+    dry = a.dry_run or given.pop("DRY", "") not in ("", "0")
+    return flows.run_flow(flows.BY_NAME[a.name], given, ws, dry_run=dry)
+
+
 def cmd_gate(a) -> int:
     ws = _ws(a)
     s = gate.run(ws, real=a.real, count=a.count, seed=a.seed, inject_count=a.inject,
@@ -840,6 +883,17 @@ def register(sub) -> None:
     s.add_argument("--lang", default="py")
     s.add_argument("--description")
     s.set_defaults(fn=cmd_tools)
+
+    s = sub.add_parser("flow", help="named workflows (what make and just run): list, guide, NAME KEY=VALUE")
+    s.add_argument("name", nargs="?", help="flow name, or list, or guide")
+    s.add_argument("assign", nargs="*", help="KEY=VALUE parameters (guide: a flow name)")
+    s.add_argument("--dry-run", action="store_true", help="print the commands without running them")
+    s.add_argument("--write", action="store_true", help="export: write Makefile/justfile at the repo root")
+    s.set_defaults(fn=cmd_flow)
+
+    s = sub.add_parser("selftest", help="run the unittest suite from the repo's tests/ folder")
+    s.add_argument("-v", "--verbose", action="store_true")
+    s.set_defaults(fn=cmd_selftest)
 
     s = sub.add_parser("gate", help="100-document gate (rehearsal by default, --real for real exports)")
     s.add_argument("--real", action="store_true")

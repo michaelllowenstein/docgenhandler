@@ -1,4 +1,3 @@
-
 """Write templates as plain text, compile them to a package.
 
 The authoring format is meant for people who think in documents, not XML:

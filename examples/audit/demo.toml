@@ -1,0 +1,106 @@
+# Offline demo of `dgp audit`: every target is on this machine. scripts/audit-demo.sh builds the
+# fixture folder and serves HTTP on a local port, then runs this file with --var root=... --var port=...
+# The shape mirrors a real app-server audit: name resolution, ports, a retired node, runtime versions,
+# shares, and logs with a known scheduler error. Jira keys here are invented (DEMO-n).
+
+[audit]
+name = "demo"
+environment = "LOCAL DEMO"
+timeout = 2
+
+[vars]
+root = "/tmp/dgp-audit-demo"
+port = "8765"
+closed_port = "1"
+
+[[check]]
+id = "dns-app"
+type = "dns"
+title = "App server name resolves"
+host = "localhost"
+expect = ["127.0.0.1", "::1"]
+refs = ["DEMO-1"]
+tags = ["network"]
+
+[[check]]
+id = "tcp-app-http"
+type = "tcp"
+title = "App server HTTP port open"
+host = "127.0.0.1"
+port = "${port}"
+depends_on = ["dns-app"]
+refs = ["DEMO-1"]
+tags = ["network"]
+
+[[check]]
+id = "http-console"
+type = "http"
+title = "Admin console answers"
+url = "http://127.0.0.1:${port}/console/"
+expect_status = [200]
+contains = "Admin console"
+depends_on = ["tcp-app-http"]
+refs = ["DEMO-2"]
+tags = ["http"]
+
+[[check]]
+id = "retired-node-down"
+type = "tcp"
+title = "Retired node no longer accepts connections"
+host = "127.0.0.1"
+port = "${closed_port}"
+expect_closed = true
+refs = ["DEMO-3"]
+tags = ["network"]
+
+[[check]]
+id = "liberty-version"
+type = "file"
+title = "Liberty product version is the approved build"
+path = "${root}/wlp/lib/versions/openliberty.properties"
+pattern = 'com\.ibm\.websphere\.productVersion=(\S+)'
+expect = '25\.0\.0\.12'
+refs = ["DEMO-4"]
+tags = ["runtime"]
+
+[[check]]
+id = "jdk-version"
+type = "file"
+title = "JDK is Java 21"
+path = "${root}/jdk/release"
+pattern = 'JAVA_VERSION="([^"]+)"'
+expect = '21(\..*)?'
+refs = ["DEMO-4"]
+tags = ["runtime"]
+
+[[check]]
+id = "share-input"
+type = "dir"
+title = "Batch input share is readable"
+path = "${root}/pfish/Input"
+min_files = 1
+refs = ["DEMO-5"]
+tags = ["share"]
+
+[[check]]
+id = "share-archive"
+type = "dir"
+title = "Batch archive received files in the last day"
+path = "${root}/pfish/Archive"
+max_age_hours = 24
+refs = ["DEMO-5"]
+tags = ["share"]
+
+[[check]]
+id = "app-logs"
+type = "log"
+title = "Server log is current and free of scheduler errors"
+path = "${root}/logs"
+glob = "*.log"
+max_age_hours = 1
+patterns = [
+  { name = "scheduler-6017", regex = 'Error 6017', max = 0 },
+  { name = "jndi-CWNEN1000E", regex = 'CWNEN1000E', max = 0 },
+]
+refs = ["DEMO-6"]
+tags = ["logs"]

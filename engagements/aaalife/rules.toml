@@ -1,0 +1,27 @@
+# AAA Life xPression 4.6 SP1 → 23.4 SP1 P03 engagement rules.
+# Engagement-specific: lives beside the toolkit, per docgenplus's own
+# convention (see README.md "Keep engagement data out of this repository").
+
+[compare]
+extensions = ["xml"]
+template_pattern = "T\\d{3}"
+newline = "normalize"
+
+[xml]
+ignore_whitespace = true
+ignore_comments = true
+
+[[mask.xml]]
+name = "guid"
+xpath = "//GUID"
+templates = ["*"]
+
+[[mask.xml]]
+name = "point_of_print_date"
+xpath = "//Current_Date_POP"
+templates = ["*"]
+
+[[mask.xml]]
+name = "next_debit_date"
+xpath = "//Next_Debit_Date"
+templates = ["*"]

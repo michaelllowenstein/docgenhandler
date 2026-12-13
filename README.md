@@ -75,4 +75,21 @@ The workspace is found from `--ws PATH`, then `DGH_WORKSPACE`, then the nearest 
 python -m unittest discover -s tests -t .
 ```
 
-106 tests: the 60 ported docgenplus, CCM-lab and audit tests plus 46 for the new modules. They run in a few seconds, write only to temporary folders, and skip PDF checks when Poppler or pypdf is missing.
+121 tests: the 60 ported docgenplus, CCM-lab and audit tests plus 61 for the new modules, including entry-point and packaging checks (`dgh flow --help`, `make guide` and `just guide` on a clean export, release manifest). They run in a few seconds, write only to temporary folders, and skip PDF checks when Poppler or pypdf is missing.
+
+## make and just
+
+Every daily rep and stage procedure is a named target in both the `Makefile` and the `justfile` (generated from `docgenhandler/flows.py`, so they never drift):
+
+```
+make                     # or: just           list every target, grouped
+make guide               # or: just guide     the developer guide: what each target is responsible for, its parameters, every step
+make guide FLOW=cp0      # or: just guide cp0
+make open-day            # or: just open-day
+make case TEMPLATE=T014 WORKFLOW=batch SCENARIO="3 riders, NY"      # just case T014 batch "3 riders, NY"
+make cp1 INPUT=... ARCHIVE=... OUTPUT=... DRY=1                     # DRY=1 shows the commands, runs nothing
+make test                # or: just test       the test suite
+make doctor-tree         # or: just doctor-tree  does this folder match the release (catches half-applied updates)
+```
+
+On Windows install either tool once (`winget install Casey.Just` or `winget install ezwinports.make`); both call `dgh.cmd`. Without either, `dgh flow NAME KEY=VALUE` runs the same flows.
