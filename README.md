@@ -2,7 +2,7 @@
 
 One toolkit for the AAA Life xPression 4.6 SP1 to 23.4 SP1 upgrade. It runs beside OpenText xPression on the laptop (WSL), the jumpbox and the CloudPC, and covers what the vendor tools do not: test data, pre-flight checks, mapping, analogue composition, comparison and evidence, the migration path, environment audits, and a terminal dashboard of each day's progress.
 
-It merges docgenplus (dgp), xpkit, docgen-profiler and the tk tool registry into one Python package with one dependency (lxml). See [docs/ORIGINS.md](docs/ORIGINS.md) for what came from where.
+It merges docgenplus (dgp), xpkit, docgen-profiler, the tk tool registry and wordkit (Word-authored template checks) into one Python package with one dependency (lxml). See [docs/ORIGINS.md](docs/ORIGINS.md) for what came from where.
 
 ## Install
 
@@ -38,6 +38,7 @@ Runbooks: [build from scratch](runbooks/BUILD-FROM-SCRATCH.md), the [field guide
 | Daily | `today`, `dash`, `snapshot`, `standup`, `log`, `sync pack/verify/plan/apply` |
 | Evidence | `matrix add/set/list/check/coverage`, `defects check`, `tracker init/status`, `jira summary` |
 | Pre-flight (xpkit) | `pf validate/profile/profile-diff/infer-xsd/normalize/split/mask/transform/diff/verify/manifest/regress/explain` |
+| Pre-flight for Word templates (wordkit) | `pf word-scan`, `pf word-fix` (xDesign / "xPression for Word" authoring files: tracked changes, content controls, field codes, data bindings, legacy .doc) |
 | Test data | `data synth/inject/scenarios/lab-corpus/lab-inject/lab-round/score` |
 | Mapping and migration | `map scaffold/apply/coverage`, `migrate plan`, `inventory import` |
 | Generation | `engine compose/parity` (XSLT analogue), `design/author/compose/respond` (CCM lab), `xsl lint/run`, `xml validate/diff` |

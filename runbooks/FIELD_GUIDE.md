@@ -14,6 +14,7 @@ A word on scope: `dgh` works **beside** xPression. It never opens a Designer pac
 |---|---|---|
 | Arrive | [Open the day](#rep-1-open-the-day) | `dgunpack`, `dgday`, `dgh jira summary` |
 | Morning block | [xDesign](#b-xdesign-template-work) or [xResponse](#c-xresponse-preparation) work, one template at a time | `dgcase`, `dgv`, `dgdiff`, `dgset` |
+| Template source is Word-authored | [Rep B0](#b-xdesign-template-work) before B1 | `dgh pf word-scan`, `dgh pf word-fix` |
 | Around each batch run | [Batch checkpoints](#d-batch-document-processing-checkpoints) CP0 to CP3 | `dgh ops reconcile`, `dgh ops logscan` |
 | When DEV misbehaves | [xPression framework](#a-xpression-framework-and-environment) | `dgh tools run env-reach`, `dgh audit run --only` |
 | New data arrives | [Sample files](#e-generating-good-sample-files) | `dgh pf mask`, `dgh data synth` |
@@ -109,6 +110,20 @@ Run when two machines disagree on a result. Fonts and Poppler versions differ mo
 ## B. xDesign template work
 
 You are migrating, compiling or editing a template in the DEV Designer profile on the jumpbox. `dgh` brackets the Designer work: prove the input before, record the change, prove the output after.
+
+**Rep B0: the template is Word-authored ("xPression for Word")**
+
+Run this *before* B1 whenever the template's source is a `.docx` that goes through the Word plugin into xDesign, rather than one built directly in Designer. This is where most "imports but garbled" and "fails on import" reports start.
+
+```
+dgh pf word-scan path/to/T014.docx -r reports/T014-word
+dgh pf explain WD006                                      # what a code means, same as pf explain for XP/VF/MF
+dgh pf word-fix path/to/T014.docx -o reports/T014-fixed -r reports/T014-word-fix
+```
+
+Look for: WD001/WD002/WD003 (legacy `.doc`, malformed XML, embedded OLE objects) are hard stops — these need a Word-side fix before anything else is worth trying. WD005/WD006/WD007/WD010/WD011 (tracked changes, content controls, field codes, control characters, smart punctuation) are exactly what `word-fix` resolves automatically — re-run `word-scan` on its output to confirm. WD008 (a content control bound to a custom XML data island) is reported with the bound XPath but never auto-fixed: confirm with xDesign whether the importer resolves the binding or needs the literal cached text, then decide by hand. WD009 (merged or nested tables) is also never auto-fixed — flattening would change what the table means, so this one goes to a human every time, same as a complex `pf verify` table difference.
+
+Why before B1: the mapping and data-shape checks in B1 assume the template's own markup is clean. A content control or an unresolved tracked change in the source can make a perfectly good data mapping look broken in Designer, costing time chasing the wrong layer — triage order matters here the same way it does in [section F](#f-compare-and-triage).
 
 **Rep B1: before you open the template**
 
@@ -337,7 +352,9 @@ The score shows accuracy and minutes per defect. A falling minutes-per-defect is
 | record a result | `dgh matrix set C0007 pass|fail|blocked|approved_difference ...` |
 | what is still open | `dgh matrix list --status PENDING` |
 | is this file OK | `dgh pf validate FILE` |
-| what does code X mean | `dgh pf explain XP014` |
+| is this Word template OK | `dgh pf word-scan FILE` |
+| fix what's safe in a Word template | `dgh pf word-fix FILE -o OUT` |
+| what does code X mean | `dgh pf explain XP014` (same for WD and VF/MF codes) |
 | are these two the same | `dgh pf diff A B` |
 | compare a wave | `dgh compare BASE CAND --out reports/x` |
 | mask a real file | `dgh pf mask RAW -o NAME.masked.xml` |

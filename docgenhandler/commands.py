@@ -11,7 +11,7 @@ import tempfile
 from pathlib import Path
 
 from . import (dashboard, engine, gate, jira, mapping, matrix, migrate, ops, preflight, progress, sync, testdata,
-               toolbox, tracker, workspace)
+               toolbox, tracker, wordkit, workspace)
 
 
 def _print(obj) -> None:
@@ -204,6 +204,37 @@ def cmd_pf_explain(a) -> int:
     else:
         print(preflight.explain(a.code))
     return 0
+
+
+# ------------------------------------------------------------------ word (wordkit)
+
+def cmd_pf_word_scan(a) -> int:
+    ws = _ws_or_none(a)
+    cfg = _cfg(a, ws)
+    rc = _report(wordkit.scan_paths(a.paths, cfg), a, "Word template pre-flight (xDesign/xPression for Word)",
+                "word-scan")
+    progress.try_log(ws, f"pf word-scan {' '.join(map(str, a.paths))[:80]}: exit {rc}")
+    return rc
+
+
+def cmd_pf_word_fix(a) -> int:
+    ws = _ws_or_none(a)
+    cfg = _cfg(a, ws)
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    summary = wordkit.fix_paths(a.paths, out, cfg)
+    results = summary["results"]
+    if getattr(a, "report", None):
+        preflight.write_reports(results, Path(a.report), "Word template fix (remaining findings)", "word-fix")
+    for r in results:
+        for f in r.findings:
+            print(f)
+    still = sum(1 for r in results if r.findings)
+    print(f"{summary['files']} file(s), {summary['fixed']} changed -> {out}; "
+          f"{summary['files'] - still} now clean, {still} still need a look (xDesign or Word)"
+          + (f"  -> {a.report}" if getattr(a, "report", None) else ""))
+    progress.try_log(ws, f"pf word-fix {' '.join(map(str, a.paths))[:80]}: {still} still need a look")
+    return 1 if still else 0
 
 
 # ------------------------------------------------------------------ data
@@ -694,6 +725,17 @@ def register(sub) -> None:
     s = pf.add_parser("explain", help="describe a finding code (or 'all')")
     s.add_argument("code")
     s.set_defaults(fn=cmd_pf_explain)
+    s = pf.add_parser("word-scan", help="xDesign/xPression-for-Word templates: tracked changes, content "
+                                        "controls, field codes, embedded objects, legacy .doc (WD codes)")
+    s.add_argument("paths", nargs="+", help="file(s) or folder(s) of .docx/.docm/.dotx/.dotm/.doc")
+    _pf_common(s)
+    s.set_defaults(fn=cmd_pf_word_scan)
+    s = pf.add_parser("word-fix", help="auto-resolve what's safe (tracked changes, content controls, field "
+                                       "codes, smart punctuation, control chars); report what still needs xDesign/Word")
+    s.add_argument("paths", nargs="+")
+    s.add_argument("-o", "--out", required=True)
+    _pf_common(s)
+    s.set_defaults(fn=cmd_pf_word_fix)
 
     da = sub.add_parser("data", help="test data preparation").add_subparsers(dest="dacmd", required=True)
     s = da.add_parser("synth", help="N synthetic documents shaped like a (masked) sample")

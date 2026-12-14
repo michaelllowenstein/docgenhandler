@@ -78,7 +78,7 @@ def _match(value: str, pattern: str | None, expect: str | None) -> tuple[bool, s
 
 def _resolve(host: str) -> list[str]:
     infos = socket.getaddrinfo(host, None, proto=socket.IPPROTO_TCP)
-    return sorted({i[4][0] for i in infos})
+    return sorted({i[4][0] for i in infos}) # type: ignore
 
 
 def check_dns(c: Check, ctx: Context) -> Result:
@@ -136,7 +136,7 @@ def _decode_der(der: bytes) -> dict:
         f.write(pem)
         name = f.name
     try:
-        return ssl._ssl._test_decode_cert(name)  # CPython helper; stable since 3.x, read-only
+        return ssl._ssl._test_decode_cert(name)  # CPython helper; stable since 3.x, read-only # type: ignore
     finally:
         os.unlink(name)
 
@@ -175,10 +175,10 @@ def check_tls(c: Check, ctx: Context) -> Result:
         with socket.create_connection((host, port), timeout=c.timeout) as raw, \
                 nctx.wrap_socket(raw, server_hostname=sni) as s:
             der = s.getpeercert(binary_form=True)
-            ev["protocol"], ev["cipher"] = s.version(), s.cipher()[0]
+            ev["protocol"], ev["cipher"] = s.version(), s.cipher()[0] # type: ignore
     except (ssl.SSLError, OSError) as e:
         return _bad(c, f"TLS handshake with {host}:{port} failed: {e}", ev)
-    cert = _decode_der(der)
+    cert = _decode_der(der) # type: ignore
     not_after = dt.datetime.strptime(cert["notAfter"], "%b %d %H:%M:%S %Y %Z").replace(tzinfo=dt.timezone.utc)
     days = int((not_after.timestamp() - ctx.now) // 86400)
     names = _names(cert)
