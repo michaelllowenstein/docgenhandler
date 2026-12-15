@@ -1,7 +1,17 @@
-# Short commands for daily use in bash (WSL). Load from ~/.bashrc:
+# Short commands for daily use in bash or zsh (WSL). Load from ~/.bashrc or ~/.zshrc:
 #   source ~/work/docgenhandler/scripts/dgh-aliases.sh
 # Every function is a thin wrapper over dgh; type the long form whenever you prefer.
-DGH_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# DGH_ROOT may be preset; otherwise it is the repo this file lives in (bash and zsh both supported).
+if [ -z "${DGH_ROOT:-}" ]; then
+  if [ -n "${ZSH_VERSION:-}" ]; then
+    eval '_dgh_src="${(%):-%x}"'
+  else
+    _dgh_src="${BASH_SOURCE[0]}"
+  fi
+  DGH_ROOT="$(cd "$(dirname "$_dgh_src")/.." && pwd)"
+  unset _dgh_src
+fi
+export DGH_ROOT
 dgh()      { "$DGH_ROOT/bin/dgh" "$@"; }
 dgcd()     { cd "$DGH_ROOT" || return; }
 dgday()    { dgh today "$@"; }

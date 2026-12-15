@@ -1,0 +1,385 @@
+# AAA Life xPression 23.4 DEV environment audit (engagement workspace only; do not copy into the toolkit).
+# Run from WSL on VPN:
+#   dgh audit plan  dev.toml
+#   dgh audit run   dev.toml --out runs/dev-$(date +%Y%m%d-%H%M)
+#   dgh audit run   dev.toml --only CORE-746 --out runs/core746-$(date +%H%M)
+# Values marked CONFIRM are placeholders until Larry or the DBA confirms them. Those checks are
+# severity "warn" so an unconfirmed path does not read as an environment failure.
+# SQL credentials: export DGP_SQL_USER and DGP_SQL_PASSWORD in the shell (read-only login). The DGP_ names are kept so existing shells keep working.
+
+[audit]
+name = "xpression-23.4-dev"
+environment = "DEV (devxpression03, xPression 23.4 SP1, Open Liberty 25.0.0.12, Semeru 21)"
+timeout = 5
+jobs = 8
+ca_file = ""                              # CONFIRM: export the AAA Life root CA to PEM, set the path here
+
+[vars]
+app = "devxpression03.aaalife.com"
+app_ip = "10.100.177.50"
+legacy = "devxpression01.aaalife.com"
+vip_batch = "devxpressionbatch.aaalife.com"
+vip_interactive = "devxpressioninteractive.aaalife.com"   # CONFIRMED Dec 10 server/URL reference; resolves the CORE-746 "tst prefix" question -- it's dev, not tst
+db = "devsql28.aaalife.com"
+db_name = "xpresscr"
+pfish = "devpfish02"                      # CONFIRMED Dec 10 reference as bare hostname (no .aaalife.com suffix given); the share is \\devpfish02\data
+jumpbox = "prdxprjmp04"                   # CONFIRMED Dec 10: jumpbox/Designer workstation for xDesign/xWord GUI testing -- note the prd prefix, this is shared production infrastructure
+https_port = "9443"                       # CONFIRMED: Liberty HTTPS port, direct-server URLs use :9443
+http_port = "9080"                        # CONFIRM: Liberty httpPort in server.xml (no direct-server HTTP URL given yet)
+pfish_mnt = "/mnt/pfish"                  # sudo mount -t drvfs '\\devpfish02\data' /mnt/pfish
+xpr_mnt = "/mnt/xpr03"                    # sudo mount -t drvfs '\\devxpression03\Shared' /mnt/xpr03
+xpr_logs_mnt = "/mnt/xpr03logs"           # CONFIRMED Dec 10: \\devxpression\logs -- note the host is "devxpression", not "devxpression03"
+liberty_home = "/mnt/xpr03/wlp"           # CONFIRM: where the Liberty install is reachable read-only
+jdk_home = "/mnt/xpr03/jdk"               # CONFIRM
+server_logs = "/mnt/xpr03/wlp/usr/servers/xPression/logs"  # CONFIRM server name and path; ${xpr_logs_mnt} may turn out to BE this, pending confirmation
+
+# --- Name resolution and reachability (CORE-588, CORE-746) -----------------------------------
+
+[[check]]
+id = "dns-app"
+type = "dns"
+title = "devxpression03 resolves to 10.100.177.50"
+host = "${app}"
+expect = ["${app_ip}"]
+note = "If this fails with 'does not resolve', WSL is not using the VPN DNS: see the WSL section of the runbook."
+refs = ["CORE-588"]
+tags = ["network"]
+
+[[check]]
+id = "dns-vip-batch"
+type = "dns"
+title = "Batch VIP resolves to the DEV app server"
+host = "${vip_batch}"
+same_as = "${app}"
+severity = "warn"
+note = "If the VIP is a load-balancer address it will differ from the node; then compare http-vip-batch with http-app and ask Network for the pool members."
+refs = ["CORE-746"]
+tags = ["network", "vip"]
+
+[[check]]
+id = "dns-vip-interactive"
+type = "dns"
+title = "Interactive VIP resolves to the DEV app server"
+host = "${vip_interactive}"
+same_as = "${app}"
+severity = "warn"
+note = "Name itself is now confirmed (devxpressioninteractive.aaalife.com, Dec 10 reference); still warn until we've seen it actually resolve to the node vs. a load-balancer VIP."
+refs = ["CORE-746"]
+tags = ["network", "vip"]
+
+[[check]]
+id = "tcp-app-https"
+type = "tcp"
+title = "Liberty HTTPS port open on devxpression03"
+host = "${app}"
+port = "${https_port}"
+depends_on = ["dns-app"]
+refs = ["CORE-588", "CORE-720", "CORE-721", "CORE-722"]
+tags = ["network"]
+
+[[check]]
+id = "tcp-app-http"
+type = "tcp"
+title = "Liberty HTTP port open on devxpression03"
+host = "${app}"
+port = "${http_port}"
+severity = "warn"
+depends_on = ["dns-app"]
+refs = ["CORE-588"]
+tags = ["network"]
+
+[[check]]
+id = "tcp-app-smb"
+type = "tcp"
+title = "devxpression03 file shares reachable (SMB 445)"
+host = "${app}"
+port = 445
+depends_on = ["dns-app"]
+refs = ["CORE-739"]
+tags = ["network", "share"]
+
+[[check]]
+id = "legacy-retired"
+type = "tcp"
+title = "Legacy 4.6 server devxpression01 is retired (shut down Dec 7)"
+host = "${legacy}"
+port = 445
+expect_closed = true
+timeout = 3
+depends_on = ["dns-app"]      # only meaningful when we are on the AAA Life network
+severity = "warn"
+note = "A pass means nothing answers. If this fails, something may still depend on the legacy node."
+tags = ["network", "legacy"]
+
+[[check]]
+id = "tcp-db"
+type = "tcp"
+title = "SQL Server devsql28 port 1433 open"
+host = "${db}"
+port = 1433
+refs = ["CORE-588", "CORE-709"]
+tags = ["network", "database"]
+
+[[check]]
+id = "tcp-pfish-smb"
+type = "tcp"
+title = "PFISH file server reachable (SMB 445)"
+host = "${pfish}"
+port = 445
+refs = ["CORE-727", "CORE-728"]
+tags = ["network", "share"]
+
+[[check]]
+id = "tcp-jumpbox-rdp"
+type = "tcp"
+title = "Designer jumpbox prdxprjmp04 reachable (RDP 3389)"
+host = "${jumpbox}"
+port = 3389
+severity = "warn"
+note = "Confirms RDP connectivity only; GUI-level xDesign/xWord Designer checks still need a person to log in. See CONNECTING.md for the RDP setup."
+tags = ["network", "jumpbox"]
+
+# --- TLS and HTTP (CORE-720 to CORE-722, CORE-746) -------------------------------------------
+
+[[check]]
+id = "tls-app"
+type = "tls"
+title = "devxpression03 certificate valid and trusted"
+host = "${app}"
+port = "${https_port}"
+warn_days = 45
+expect_names = ["${app}"]
+depends_on = ["tcp-app-https"]
+refs = ["CORE-588"]
+tags = ["tls"]
+
+[[check]]
+id = "tls-vip-batch"
+type = "tls"
+title = "Batch VIP certificate"
+host = "${vip_batch}"
+port = 443
+warn_days = 45
+expect_names = ["${vip_batch}"]
+severity = "warn"
+depends_on = ["dns-vip-batch"]
+refs = ["CORE-746"]
+tags = ["tls", "vip"]
+
+[[check]]
+id = "http-app"
+type = "http"
+title = "Liberty answers on devxpression03"
+url = "https://${app}:${https_port}/"
+expect_status = [200, 302, 401, 403, 404]
+verify = false
+depends_on = ["tcp-app-https"]
+refs = ["CORE-588"]
+tags = ["http"]
+
+[[check]]
+id = "http-vip-batch"
+type = "http"
+title = "Batch VIP answers"
+url = "https://${vip_batch}/"
+expect_status = [200, 302, 401, 403, 404]
+verify = false
+severity = "warn"
+depends_on = ["dns-vip-batch"]
+refs = ["CORE-746"]
+tags = ["http", "vip"]
+
+# Application context roots: CONFIRM each path with Larry, then tighten expect_status to [200, 302].
+[[check]]
+id = "http-xadmin"
+type = "http"
+title = "xAdmin web app responds"
+url = "https://${app}:${https_port}/xAdmin/"
+expect_status = [200, 302, 401]
+verify = false
+severity = "warn"
+note = "Context root is a placeholder until confirmed."
+depends_on = ["tcp-app-https"]
+refs = ["CORE-720"]
+tags = ["http", "app"]
+
+[[check]]
+id = "http-xdashboard"
+type = "http"
+title = "xDashboard web app responds"
+url = "https://${app}:${https_port}/xDashboard/"
+expect_status = [200, 302, 401]
+verify = false
+severity = "warn"
+note = "Context root is a placeholder until confirmed."
+depends_on = ["tcp-app-https"]
+refs = ["CORE-721"]
+tags = ["http", "app"]
+
+[[check]]
+id = "http-xresponse"
+type = "http"
+title = "xResponse web app responds"
+url = "https://${app}:${https_port}/xResponse/"
+expect_status = [200, 302, 401]
+verify = false
+severity = "warn"
+note = "Context root is a placeholder until confirmed."
+depends_on = ["tcp-app-https"]
+refs = ["CORE-722"]
+tags = ["http", "app"]
+
+[[check]]
+id = "http-xrevise"
+type = "http"
+title = "xRevise web app responds"
+url = "https://${app}:${https_port}/xRevise/"
+expect_status = [200, 302, 401]
+verify = false
+severity = "warn"
+note = "Added Dec 10 from the server/URL reference. No VIP has been given for xRevise yet -- only the direct Liberty URL; add a VIP check if one shows up."
+depends_on = ["tcp-app-https"]
+refs = ["CORE-746"]
+tags = ["http", "app"]
+
+# --- Runtime versions (CORE-706, CORE-708) ---------------------------------------------------
+
+[[check]]
+id = "liberty-version"
+type = "file"
+title = "Open Liberty is 25.0.0.12"
+path = "${liberty_home}/lib/versions/openliberty.properties"
+pattern = 'com\.ibm\.websphere\.productVersion=(\S+)'
+expect = '25\.0\.0\.12'
+severity = "warn"
+note = "Path is a placeholder. Alternative: ask for the output of productInfo version and use a command check."
+refs = ["CORE-706", "CORE-708"]
+tags = ["runtime"]
+
+[[check]]
+id = "jdk-version"
+type = "file"
+title = "Semeru JDK is Java 21"
+path = "${jdk_home}/release"
+pattern = 'JAVA_VERSION="([^"]+)"'
+expect = '21(\..*)?'
+severity = "warn"
+note = "Path is a placeholder."
+refs = ["CORE-706", "CORE-708"]
+tags = ["runtime"]
+
+# --- Repository database (CORE-709) -------------------------------------------------------------
+
+[[check]]
+id = "sql-server-version"
+type = "sql"
+title = "SQL Server version on devsql28"
+host = "${db}"
+database = "${db_name}"
+query = "SELECT @@VERSION"
+pattern = 'Microsoft SQL Server (\d+)'
+depends_on = ["tcp-db"]
+refs = ["CORE-709"]
+tags = ["database"]
+
+[[check]]
+id = "sql-repo-online"
+type = "sql"
+title = "xpresscr is online, with its collation and recovery model"
+host = "${db}"
+database = "${db_name}"
+query = "SELECT name, state_desc, collation_name, recovery_model_desc, compatibility_level FROM sys.databases WHERE name = DB_NAME()"
+pattern = '(xpresscr\|ONLINE\|.*)'
+depends_on = ["tcp-db"]
+refs = ["CORE-709", "CORE-588"]
+tags = ["database"]
+
+[[check]]
+id = "sql-repo-fingerprint"
+type = "sql"
+title = "xpresscr table count (a cheap schema fingerprint to diff after restore/upgrade)"
+host = "${db}"
+database = "${db_name}"
+query = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = 'BASE TABLE'"
+pattern = '(\d+)'
+depends_on = ["tcp-db"]
+note = "The xPression schema-version table is not public; ask the DBA or OpenText which table records it and add a check here."
+refs = ["CORE-709"]
+tags = ["database"]
+
+# --- Shares (CORE-727, CORE-728, CORE-739)
+# No depends_on here: from WSL the mount goes through Windows SMB, which can work even when
+# WSL's own TCP check to 445 cannot (NAT networking plus VPN). -------------------------------------------------------
+
+[[check]]
+id = "pfish-input"
+type = "dir"
+title = "PFISH Input share readable"
+path = "${pfish_mnt}/Input"
+refs = ["CORE-727"]
+tags = ["share"]
+
+[[check]]
+id = "pfish-archive"
+type = "dir"
+title = "PFISH Archive received files in the last 24 hours"
+path = "${pfish_mnt}/Archive"
+recursive = true
+max_age_hours = 24
+note = "Tighten glob to the policy print archive naming once known."
+refs = ["CORE-728"]
+tags = ["share"]
+
+[[check]]
+id = "pfish-output"
+type = "dir"
+title = "PFISH Output share readable"
+path = "${pfish_mnt}/Output"
+refs = ["CORE-710"]
+tags = ["share"]
+
+[[check]]
+id = "xpr-customerdata"
+type = "dir"
+title = "xPression CustomerData folder readable"
+path = "${xpr_mnt}/xPression/CustomerData"
+refs = ["CORE-739"]
+tags = ["share"]
+
+[[check]]
+id = "xpr-publish-output"
+type = "dir"
+title = "xPression Publish output folder readable"
+path = "${xpr_mnt}/xPression/Publish/output"
+refs = ["CORE-739"]
+tags = ["share"]
+
+[[check]]
+id = "xpr-logs-share"
+type = "dir"
+title = "devxpression\\logs share readable"
+path = "${xpr_logs_mnt}"
+severity = "warn"
+note = "New Dec 10: \\\\devxpression\\logs -- note the host is 'devxpression', not 'devxpression03'. Mount with: sudo mount -t drvfs '\\\\devxpression\\logs' ${xpr_logs_mnt} -o ro. Unclear yet whether this duplicates server_logs or is a separate aggregated location; CONFIRM with Larry."
+refs = ["CORE-726"]
+tags = ["share", "logs"]
+
+# --- Logs (CORE-726, CORE-702, CORE-707) -----------------------------------------------------------
+
+[[check]]
+id = "liberty-messages"
+type = "log"
+title = "Liberty messages.log is current; no Quartz 6017 or JNDI CWNEN1000E errors"
+path = "${server_logs}"
+glob = "messages*.log"
+max_age_hours = 2
+tail_kb = 2048
+patterns = [
+  { name = "quartz-6017", regex = '\b6017\b', max = 0 },
+  { name = "jndi-CWNEN1000E", regex = 'CWNEN1000E', max = 0 },
+  { name = "JobBatchRunSL", regex = 'JobBatchRunSL', max = 0 },
+  { name = "errors", regex = ' E ', max = 200 },
+]
+note = "6017 every ~100 s is the CORE-702 symptom. Zero hits after the vendor fix is the CORE-707 evidence."
+refs = ["CORE-726", "CORE-702", "CORE-707"]
+tags = ["logs"]

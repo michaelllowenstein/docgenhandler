@@ -11,7 +11,7 @@ import tempfile
 from pathlib import Path
 
 from . import (dashboard, engine, gate, jira, mapping, matrix, migrate, ops, preflight, progress, sync, testdata,
-               toolbox, tracker, wordkit, workspace)
+               toolbox, tracker, workspace)
 
 
 def _print(obj) -> None:
@@ -172,6 +172,31 @@ def cmd_pf_verify(a) -> int:
     return rc
 
 
+def cmd_pf_words(a) -> int:
+    """Word positions on one PDF page (points, top-left origin), to find an envelope-window box."""
+    from . import printcheck
+    ws, method = printcheck.words(Path(a.pdf), a.page)
+    if ws is None:
+        print("no word positions: install Poppler (pdftotext) or pypdf", file=sys.stderr)
+        return 2
+    if a.box:
+        box = [float(v) for v in a.box.split(",")]
+        if len(box) != 4:
+            raise ValueError("--box takes x0,y0,x1,y1 in points from the top-left corner")
+        b = printcheck.block(ws, box)
+        if b is None:
+            print(f"no text inside {box} on page {a.page} ({method})")
+            return 1
+        print(f"block [{b['x0']:.1f}, {b['y0']:.1f}, {b['x1']:.1f}, {b['y1']:.1f}]  {b['words']} word(s)  ({method})")
+        print(f"text  {b['text']}")
+        return 0
+    print(f"# page {a.page}, {len(ws)} word(s), points from top-left, method {method}")
+    print("x0\ty0\tx1\ty1\ttext")
+    for w in ws:
+        print(f"{w['x0']:.1f}\t{w['y0']:.1f}\t{w['x1']:.1f}\t{w['y1']:.1f}\t{w['text']}")
+    return 0
+
+
 def cmd_pf_manifest(a) -> int:
     root, m = Path(a.dir), Path(a.manifest)
     if a.action == "create":
@@ -204,37 +229,6 @@ def cmd_pf_explain(a) -> int:
     else:
         print(preflight.explain(a.code))
     return 0
-
-
-# ------------------------------------------------------------------ word (wordkit)
-
-def cmd_pf_word_scan(a) -> int:
-    ws = _ws_or_none(a)
-    cfg = _cfg(a, ws)
-    rc = _report(wordkit.scan_paths(a.paths, cfg), a, "Word template pre-flight (xDesign/xPression for Word)",
-                "word-scan")
-    progress.try_log(ws, f"pf word-scan {' '.join(map(str, a.paths))[:80]}: exit {rc}")
-    return rc
-
-
-def cmd_pf_word_fix(a) -> int:
-    ws = _ws_or_none(a)
-    cfg = _cfg(a, ws)
-    out = Path(a.out)
-    out.mkdir(parents=True, exist_ok=True)
-    summary = wordkit.fix_paths(a.paths, out, cfg)
-    results = summary["results"]
-    if getattr(a, "report", None):
-        preflight.write_reports(results, Path(a.report), "Word template fix (remaining findings)", "word-fix")
-    for r in results:
-        for f in r.findings:
-            print(f)
-    still = sum(1 for r in results if r.findings)
-    print(f"{summary['files']} file(s), {summary['fixed']} changed -> {out}; "
-          f"{summary['files'] - still} now clean, {still} still need a look (xDesign or Word)"
-          + (f"  -> {a.report}" if getattr(a, "report", None) else ""))
-    progress.try_log(ws, f"pf word-fix {' '.join(map(str, a.paths))[:80]}: {still} still need a look")
-    return 1 if still else 0
 
 
 # ------------------------------------------------------------------ data
@@ -545,10 +539,10 @@ def cmd_ops_logscan(a) -> int:
         print(f"{len(rep['files'])} file(s); severity {rep['severity']}")
         for k, v in rep["counts"].items():
             if v:
-                print(f"  {k:<16} {v:>6}  first {rep['first'].get(k, '')}  last {rep['last'].get(k, '')}")
+                print(f"  {k:<22} {v:>6}  first {rep['first'].get(k, '')}  last {rep['last'].get(k, '')}")
         if not any(rep["counts"].values()):
             print("  no known failure signatures found")
-    return 1 if any(rep["counts"].get(k) for k in ("quartz_6017", "CWNEN1000E", "JobBatchRunSL")) else 0
+    return 1 if any(v for k, v in rep["counts"].items() if k not in ops.INFO) else 0
 
 
 def cmd_ops_reconcile(a) -> int:
@@ -582,6 +576,44 @@ def cmd_tools(a) -> int:
         print(f"created {toolbox.new(n.name, n.lang, n.description or n.name)}")
         return 0
     return toolbox.run(a.name, a.args)
+
+
+def _timings_load(a):
+    from . import timings
+    opts = {k: getattr(a, k) for k in ("job_regex", "doc_regex", "template_regex", "start_regex", "end_regex",
+                                       "since", "until", "job_col", "doc_col", "start_col", "end_col", "template_col")}
+    events, stats = timings.load(a.paths, a.source, **{k: v for k, v in opts.items() if v})
+    if not events:
+        raise ValueError(f"no usable events in {stats}. For logs, check --job-regex/--doc-regex against a "
+                         "sample line; for CSV, name the columns with --job-col/--start-col/--end-col.")
+    docs = timings.documents(events)
+    js = timings.jobs(events, docs, timings.load_deploys(a.deploys))
+    return timings, events, stats, docs, js
+
+
+def cmd_timings_jobs(a) -> int:
+    timings, events, stats, docs, js = _timings_load(a)
+    print(f"{stats['source']}: {stats.get('files', 0)} file(s), {stats['events']} events, {len(js)} job(s), "
+          f"{len(docs)} document(s)  (read-only; times as written, no time-zone conversion)")
+    print(timings.job_table(js))
+    if a.out:
+        print(f"wrote {timings.write(Path(a.out), docs, js, stats)}")
+    progress.try_log(_ws_or_none(a), f"timings jobs: {len(js)} job(s) from {stats['source']}")
+    return 0
+
+
+def cmd_timings_compare(a) -> int:
+    timings, events, stats, docs, js = _timings_load(a)
+    c = timings.compare(js, a.slow, a.fast)
+    if a.json:
+        print(json.dumps(c, indent=1, default=str))
+    else:
+        print(f"slow {a.slow} vs fast {a.fast}  ({stats['source']}, read-only)")
+        print(timings.compare_text(c))
+    if a.out:
+        print(f"wrote {timings.write(Path(a.out), docs, js, stats, c)}")
+    progress.try_log(_ws_or_none(a), f"timings compare: slow {a.slow} vs fast {a.fast}")
+    return 0
 
 
 def cmd_selftest(a) -> int:
@@ -710,6 +742,11 @@ def register(sub) -> None:
     s.add_argument("candidate")
     _pf_common(s)
     s.set_defaults(fn=cmd_pf_verify)
+    s = pf.add_parser("words", help="word positions on a PDF page (find an address-window box, CORE-671)")
+    s.add_argument("pdf")
+    s.add_argument("--page", type=int, default=1)
+    s.add_argument("--box", help="x0,y0,x1,y1 in points from the top-left: print the text block inside it")
+    s.set_defaults(fn=cmd_pf_words)
     s = pf.add_parser("manifest", help="SHA-256 evidence manifest")
     s.add_argument("action", choices=["create", "check"])
     s.add_argument("dir")
@@ -725,17 +762,6 @@ def register(sub) -> None:
     s = pf.add_parser("explain", help="describe a finding code (or 'all')")
     s.add_argument("code")
     s.set_defaults(fn=cmd_pf_explain)
-    s = pf.add_parser("word-scan", help="xDesign/xPression-for-Word templates: tracked changes, content "
-                                        "controls, field codes, embedded objects, legacy .doc (WD codes)")
-    s.add_argument("paths", nargs="+", help="file(s) or folder(s) of .docx/.docm/.dotx/.dotm/.doc")
-    _pf_common(s)
-    s.set_defaults(fn=cmd_pf_word_scan)
-    s = pf.add_parser("word-fix", help="auto-resolve what's safe (tracked changes, content controls, field "
-                                       "codes, smart punctuation, control chars); report what still needs xDesign/Word")
-    s.add_argument("paths", nargs="+")
-    s.add_argument("-o", "--out", required=True)
-    _pf_common(s)
-    s.set_defaults(fn=cmd_pf_word_fix)
 
     da = sub.add_parser("data", help="test data preparation").add_subparsers(dest="dacmd", required=True)
     s = da.add_parser("synth", help="N synthetic documents shaped like a (masked) sample")
@@ -932,6 +958,33 @@ def register(sub) -> None:
     s.add_argument("--dry-run", action="store_true", help="print the commands without running them")
     s.add_argument("--write", action="store_true", help="export: write Makefile/justfile at the repo root")
     s.set_defaults(fn=cmd_flow)
+
+    tm = sub.add_parser("timings", help="per-document and per-job timings from logs, job history or output "
+                        "folders; slow vs fast job (read-only)").add_subparsers(dest="tmcmd", required=True)
+
+    def _tm_common(x):
+        x.add_argument("paths", nargs="+", help="log files/folders, job-history CSV(s), or output/archive folders")
+        x.add_argument("--source", choices=["auto", "logs", "csv", "files"], default="auto")
+        x.add_argument("--since", help="ignore events before this time (ISO, as written in the evidence)")
+        x.add_argument("--until", help="ignore events after this time")
+        x.add_argument("--deploys", help="CSV of publish/deploy windows: start,end,label (or time,label)")
+        x.add_argument("--out", help="new folder for documents.csv, jobs.csv, report.md (never overwritten)")
+        for k in ("job", "doc", "template", "start", "end"):
+            x.add_argument(f"--{k}-regex", help=f"logs: regex whose group 1 is the {k}" if k in ("job", "doc", "template")
+                           else f"logs: regex marking a {k} line")
+        for k in ("job", "doc", "template", "start", "end"):
+            x.add_argument(f"--{k}-col", help=f"csv: column holding the {k} (auto-detected by name)")
+
+    s = tm.add_parser("jobs", help="per-job table: docs, wall time, docs/min, p50/p95/max per document, max gap, "
+                      "deploy overlaps")
+    _tm_common(s)
+    s.set_defaults(fn=cmd_timings_jobs)
+    s = tm.add_parser("compare", help="slow job vs fast job, per template, with inferred hints (H1 to H5)")
+    _tm_common(s)
+    s.add_argument("--slow", required=True, help="job ID of the slow run")
+    s.add_argument("--fast", required=True, help="job ID of a normal run, same template family and size if possible")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(fn=cmd_timings_compare)
 
     s = sub.add_parser("selftest", help="run the unittest suite from the repo's tests/ folder")
     s.add_argument("-v", "--verbose", action="store_true")

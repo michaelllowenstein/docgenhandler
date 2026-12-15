@@ -17,7 +17,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from docgenhandler import inventory  # pyright: ignore[reportAttributeAccessIssue] # noqa: E402
+from docgenhandler import inventory  # noqa: E402
 
 
 def score(docs: list[dict], golden: list[dict]) -> dict:

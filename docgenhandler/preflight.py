@@ -73,6 +73,13 @@ CODES = {
     "VF008": ("error", "PDF page text differs after ignore_text_regex."),
     "VF009": ("error", "PDF page size differs."),
     "VF010": ("warning", "PDF not compared in depth: neither pypdf nor Poppler is available."),
+    "VF011": ("warning", "PostScript DSC problem: no %!PS-Adobe header, no %%Pages count, or needed fonts differ "
+                         "from the baseline. Print vendors (CORE-670) may reject or re-impose such files."),
+    "VF012": ("warning", "PostScript not compared in depth: Ghostscript (gswin64c / gs) not found. "
+                         "Install it or set [ps] gs in the config; bytes are compared instead."),
+    "VF013": ("error", "Text block in a configured [[pdf.regions]] box moved beyond tolerance, or crosses the "
+                       "box edge (an envelope window, CORE-671). `dgh pf words` shows positions."),
+    "VF014": ("warning", "Region not checked: no word positions (needs Poppler pdftotext or pypdf)."),
     "MF001": ("error", "Manifest: file changed."),
     "MF002": ("error", "Manifest: file missing."),
     "MF003": ("warning", "Manifest: file not in the manifest."),
@@ -930,6 +937,8 @@ def compare_pair(a: Path, b: Path, rel: str, cfg: dict) -> list[Finding]:
             import difflib
             delta = [x for x in difflib.unified_diff(la, lb, lineterm="", n=0) if x[:1] in "+-" and x[:3] not in ("+++", "---")]
             out.append(Finding("VF004", "; ".join(delta[:6]), rel))
+    elif ext == ".ps":
+        return _compare_ps(a, b, rel, cfg)
     elif ext == ".pdf":
         ia, ib = pdf_info(a), pdf_info(b)
         if ia is None or ib is None:
@@ -953,10 +962,52 @@ def compare_pair(a: Path, b: Path, rel: str, cfg: dict) -> list[Finding]:
         for i in range(min(ia["pages"], ib["pages"])):
             if clean(ia["text"][i]) != clean(ib["text"][i]):
                 out.append(Finding("VF008", f"page {i + 1} text differs", rel))
+        regions = cfg.get("pdf", {}).get("regions") or []
+        if regions:
+            from . import printcheck
+            out += [Finding(code, msg, rel) for code, msg in printcheck.region_problems(a, b, regions)]
     else:
         if _sha(a) != _sha(b):
             out.append(Finding("VF005", "SHA-256 differs", rel, level=cfg.get("binary_mismatch_level", "warning")))
     return out
+
+
+def _compare_ps(a: Path, b: Path, rel: str, cfg: dict) -> list[Finding]:
+    """PostScript pair: DSC facts first, then convert both with Ghostscript and compare as PDF."""
+    import tempfile
+    from . import printcheck
+    out: list[Finding] = []
+    fa, fb = printcheck.ps_facts(a), printcheck.ps_facts(b)
+    if not fb["dsc"]:
+        out.append(Finding("VF011", f"candidate has no %!PS-Adobe header (starts {fb['header']!r})", rel))
+    if fb["pages"] is None:
+        out.append(Finding("VF011", "candidate has no %%Pages count", rel))
+    if fa["pages"] is not None and fb["pages"] is not None and fa["pages"] != fb["pages"]:
+        out.append(Finding("VF006", f"%%Pages {fa['pages']} -> {fb['pages']}", rel))
+    if fa["fonts"] != fb["fonts"]:
+        added = sorted(set(fb["fonts"]) - set(fa["fonts"]))
+        removed = sorted(set(fa["fonts"]) - set(fb["fonts"]))
+        out.append(Finding("VF011", f"needed fonts added {added} removed {removed}", rel))
+    if fa["setpagedevice"] != fb["setpagedevice"]:
+        out.append(Finding("VF011", f"setpagedevice calls (trays, duplex) {fa['setpagedevice']} -> "
+                                    f"{fb['setpagedevice']}", rel, level="warning"))
+    gs = printcheck.find_gs(cfg)
+    if not gs or cfg.get("ps", {}).get("convert") is False:
+        if _sha(a) != _sha(b):
+            out.append(Finding("VF012", "bytes differ; PostScript not converted", rel))
+        return out
+    with tempfile.TemporaryDirectory(prefix="dgh-ps-") as tmp:
+        try:
+            pa = printcheck.ps_to_pdf(a, Path(tmp) / "baseline.pdf", gs)
+            pb = printcheck.ps_to_pdf(b, Path(tmp) / "candidate.pdf", gs)
+        except (RuntimeError, OSError, subprocess.TimeoutExpired) as err:
+            out.append(Finding("VF012", str(err), rel))
+            return out
+        pdf_findings = compare_pair(pa, pb, rel, cfg)
+    # %%Pages already reported a page-count change; keep one VF006 per file
+    if any(f.code == "VF006" for f in out):
+        pdf_findings = [f for f in pdf_findings if f.code != "VF006"]
+    return out + pdf_findings
 
 
 def _sha(p: Path) -> str:

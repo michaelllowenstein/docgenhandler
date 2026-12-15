@@ -3,6 +3,9 @@
   logscan    count known failure signatures in Liberty messages.log / console.log / FFDC
              (Quartz 6017, CWNEN1000E, JobBatchRunSL, TRM1801, TRM2001, ULA3701, ...),
              with first/last time and a per-hour histogram. Evidence for CORE-702/707/730.
+             Also the IBM i call (corrBatchJob), SOAP 401/403 on xPressionSupport in
+             http_access.log, robocopy fatal exits, a missing Policy.XML and missing JDOM
+             classes (CORE-707/710/728/770).
   reconcile  one batch run through PFISH: Input -> Archive -> Output by file stem, so an
              uncertain job is checked before anyone proposes a replay (CORE-707/710/728).
 
@@ -25,7 +28,19 @@ SIGNATURES = {
     "SQL_truncation": r"(?i)(string or binary data would be truncated|data truncation)",
     "OutOfMemory": r"OutOfMemoryError",
     "FFDC": r"FFDC1015I",
+    # CORE-707 Problem B: did the IBM i call arrive, and was it refused?
+    "corrBatchJob": r"(?i)corrBatchJob",
+    "xPressionSupport_auth": r'"[A-Z]+ /\S*xPressionSupport\S* HTTP/[\d.]+" (401|403)\b',
+    # CORE-710 / 728 / 730 / 770: the 9 Dec Policy Print run
+    "robocopy_fatal": r"(?i)robocopy\b.*\b(error ?level|exit code|ERROR)\D{0,4}(8|16)\b",
+    "PolicyXML_missing": r"(?i)Policy\.XML\b.*(FileNotFound|not found|cannot find|missing|does not exist)",
+    "JDOM_missing": r"(?i)(NoClassDefFoundError|ClassNotFoundException)\S*\s*:?\s*org[./]jdom",
 }
+# Signatures that only show a job or call arrived; their presence alone is not a failure.
+INFO = {"corrBatchJob", "FFDC"}
+# [15/Dec/2026:10:45:01 -0600] in Liberty http_access.log (NCSA format)
+NCSA_TS = re.compile(r"\[(\d{1,2})/([A-Za-z]{3})/(\d{4}):(\d{2}):(\d{2}):(\d{2})")
+MONTHS = {m: i for i, m in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], 1)}
 # [12/9/26 9:00:01:000 EST] 0000002a QuartzScheduler_Worker-1 E Error 6017 ...
 LIBERTY_TS = re.compile(r"^\[(\d{1,2})/(\d{1,2})/(\d{2,4}),? (\d{1,2}):(\d{2}):(\d{2})[:.,](\d{3})")
 LIBERTY_SEV = re.compile(r"^\[[^\]]+\]\s+\S+\s+\S+\s+([EWIAFO])\s")
@@ -34,6 +49,13 @@ LIBERTY_SEV = re.compile(r"^\[[^\]]+\]\s+\S+\s+\S+\s+([EWIAFO])\s")
 def _ts(line: str) -> dt.datetime | None:
     m = LIBERTY_TS.match(line)
     if not m:
+        n = NCSA_TS.search(line[:120])
+        if n and n.group(2).title() in MONTHS:
+            d, mon, y, h, mi, s = n.groups()
+            try:
+                return dt.datetime(int(y), MONTHS[mon.title()], int(d), int(h), int(mi), int(s))
+            except ValueError:
+                return None
         return None
     mo, d, y, h, mi, s, _ = m.groups()
     y = int(y) + (2000 if len(y) == 2 else 0)
@@ -52,7 +74,7 @@ def logscan(paths: list[Path], extra: dict[str, str] | None = None, since: dt.da
     severity: Counter = Counter()
     files = []
     for p in paths:
-        targets = sorted(p.rglob("*.log")) if p.is_dir() else [p]
+        targets = sorted(f for ext in ("*.log", "*.txt", "*.out", "*.err") for f in p.rglob(ext)) if p.is_dir() else [p]
         for f in targets:
             files.append(str(f))
             cur = None

@@ -6,6 +6,8 @@
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
+# a copy through Windows or a zip tool can drop the exec bit; restore it on the launchers and scripts
+chmod +x bin/dgh scripts/*.sh tools/*.sh 2>/dev/null || true
 python3 -c 'import sys; assert sys.version_info >= (3, 11), sys.version'
 pyver="$(python3 -c 'import sys; print(f"{sys.version_info[0]}.{sys.version_info[1]}")')"
 [ -d .venv ] || python3 -m venv .venv
@@ -59,6 +61,11 @@ else
 fi
 rm -f "$log"
 # the editable install puts dgh in .venv/bin; if it failed, bin/dgh still works
-.venv/bin/python -m docgenhandler doctor
+doctor_rc=0
+.venv/bin/python -m docgenhandler doctor || doctor_rc=$?
 .venv/bin/python -m unittest discover -s tests -t .
+if [ "$doctor_rc" -ne 0 ]; then
+  echo "Tests ran, but dgh doctor reported a problem above (exit $doctor_rc). Fix that first." >&2
+  exit "$doctor_rc"
+fi
 echo "Done. Use bin/dgh, or just/make (just guide). Export DGH_MASK_SALT in your shell profile (value from the team vault, never committed)."

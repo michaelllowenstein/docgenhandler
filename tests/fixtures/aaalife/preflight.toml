@@ -1,0 +1,158 @@
+# Pre-flight config for the AAA Life Print_Request export (policy.xml shape).
+# Same keys as xpkit.config.json. Values marked CONFIRM are assumptions to check with the team.
+
+record_xpath = "/Print_Requests/Print_Request"
+record_id_xpath = "Header/Policy_Number"
+
+[jdk_limits]                 # CONFIRM: match the jdk.xml.* properties on the 23.4 Liberty JVM
+elementAttributeLimit = 10000
+maxXMLNameLimit = 1000
+maxOccurLimit = 5000
+
+[validate]
+root = "Print_Requests"
+root_namespace = ""          # the 4.6 export is unqualified; a namespace here is CORE-706-shaped drift
+xsd = "schemas/print_request.inferred.xsd"
+expected_encoding = "UTF-8"
+max_depth = 32
+max_file_mb = 200
+output_codepage = "cp1252"   # CONFIRM the print stream code page
+required_xpaths = ["Header/Policy_Number", "Header/Letter_Code", "Header/Form_Number", "Insured/Full_Name"]
+unique_xpaths = []
+unique_scope = "file"
+
+[[validate.fields]]
+xpath = "Header/Policy_Number"
+type = "regex"
+pattern = "\\d{10}"
+required = true
+
+[[validate.fields]]
+xpath = "Header/Letter_Code"
+type = "string"
+max_length = 50              # CONFIRM the repository column length (CORE-764 SQL truncation)
+
+[[validate.fields]]
+xpath = "Calculated/Scanline"
+type = "regex"
+pattern = "\\d+"
+max_length = 50              # printer limit (CORE-731)
+
+[[validate.fields]]
+xpath = "Header/Effective_Date"
+type = "date"
+format = "%Y-%m-%d"
+required = true
+
+[[validate.fields]]
+xpath = "Header/Current_Date_POP"
+type = "date"
+format = "%Y-%m-%d"
+
+[[validate.fields]]
+xpath = "Header/Jurisdiction"
+type = "regex"
+pattern = "[A-Z]{2}"
+
+[[validate.fields]]
+xpath = "Header/NB_Indicator"
+type = "boolean"
+
+[[validate.fields]]
+xpath = "Contract/Annual_Premium"
+type = "decimal"
+
+[[validate.fields]]
+xpath = "Owner1/Zip"
+type = "regex"
+pattern = "\\d{5}(-\\d{4})?"
+
+[[rules]]
+name = "insured-present"
+assert = "count(Insured) = 1"
+
+[[rules]]
+name = "policy-number-consistent"
+assert = "not(Contract/Policy_Number) or Contract/Policy_Number = Header/Policy_Number"
+
+[[rules]]
+name = "riders-flag-matches-section"
+level = "warning"
+assert = "not(Calculated/Return_Of_Premium_Rider = 'true') or count(Riders/*) > 0"
+
+[diff]
+ignore_xpaths = ["//GUID", "//Current_Date_POP", "//Next_Debit_Date"]
+numeric_tolerance = 0.005
+compare_namespaces = false
+value_rules = [
+  { pattern = "^(\\d{1,2})/(\\d{1,2})/(\\d{4})$", replace = "\\3-\\1-\\2" },
+  { pattern = "^(\\d{4})-(\\d)-", replace = "\\1-0\\2-" },
+  { pattern = "-(\\d)$", replace = "-0\\1" },
+]
+
+[pairing]
+rename = [{ pattern = "_J\\d{14}", replace = "" }]
+exclude = ["\\.log$", "(^|/)tmp/"]
+
+[pdf]
+ignore_text_regex = ["Printed on \\S+ \\S+", "Page \\d+ of \\d+"]
+
+[text]
+ignore_regex = ["^Run (started|finished):.*$", "^Elapsed:.*$"]
+
+binary_mismatch_level = "warning"
+
+[[mask]]
+xpath = "//Full_Name"
+as = "name"
+[[mask]]
+xpath = "//Insured_Name"
+as = "name"
+[[mask]]
+xpath = "//Requester_Name"
+as = "name"
+[[mask]]
+xpath = "//*[self::First_Name or self::Middle_Name or self::Insured_First_Name or self::Owner_First_Name]"
+as = "first"
+[[mask]]
+xpath = "//*[self::Last_Name or self::Insured_Last_Name or self::Owner_Last_Name]"
+as = "last"
+[[mask]]
+xpath = "//*[self::SSN or self::Tax_Id or self::TIN or self::Email or self::Email_Address or self::Home_Phone or self::Cell_Phone]"
+as = "hash"
+[[mask]]
+xpath = "//Address_Line_1"
+as = "street"
+[[mask]]
+xpath = "//Address_Line_2"
+as = "hash"
+[[mask]]
+xpath = "//Policy_Number"
+as = "digits"
+[[mask]]
+xpath = "//Member_Number"
+as = "digits"
+[[mask]]
+xpath = "//Work_Phone"
+as = "digits"
+[[mask]]
+xpath = "//Client_Number"
+as = "hash"
+[[mask]]
+xpath = "//Requestor_Id"
+as = "hash"
+[[mask]]
+xpath = "//DOB"
+as = "date"
+[[mask]]
+xpath = "//Scanline"
+as = "digits"
+[[mask]]
+xpath = "//GUID"
+as = "hash"
+[[mask]]
+xpath = "//Zip[not(ancestor::Company_Information)]"
+as = "digits"
+[[mask]]
+xpath = "//CSZ[not(ancestor::Company_Information)]"
+as = "hash"

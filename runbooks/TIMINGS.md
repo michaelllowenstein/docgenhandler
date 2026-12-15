@@ -102,3 +102,45 @@ bin/dgh log --kind run "DEV slowness timings: slow J200 vs fast J100, hints: <..
 - **Output-folder timings measure arrival, not rendering.** A long gap can be rendering, waiting, or share latency. Use logs or job history to separate them.
 - **A job-history CSV with only job rows** (no document column) gives wall time per job, not per-document figures.
 - **Evidence may contain policy numbers in document ids.** Keep `reports/` local (it is git-ignored and never synced). Share `report.md` and `jobs.csv`, not `documents.csv`, unless the ids are masked.
+
+## 5. 4.6 PROD job-history baseline (CORE-714)
+
+The 4.6 DEV host (devxpression01) is shut down and holds nothing newer than 30 Oct, so the only like-for-like
+baseline for "is 23.4 slower" is a **4.6 PROD job-history export**. Ask the team for it as a CSV (xDashboard export
+or a read-only SQL query against the PROD job tables). Before running `timings`, fill in this mapping once and keep
+it with the export. The 4.6 column names below are **unknown until you see the export's header**: copy them in.
+
+| Role | `dgh` option | Auto-detected names | 4.6 PROD header (fill in) | Notes |
+|---|---|---|---|---|
+| Job | `--job-col` | job_id, jobid, job, job_name, run_id, batch_id | CONFIRM | Required. One value per batch run. |
+| Document | `--doc-col` | document_id, doc_id, record_id, policy_number, transaction_id | CONFIRM | Optional. Without it you get wall time per job only. Mask policy numbers before the file leaves the jumpbox. |
+| Template | `--template-col` | template_id, template, form, document_name | CONFIRM | Optional. Needed for `compare` hints per template. |
+| Start | `--start-col` | start, start_time, started, begin, submitted | CONFIRM | At least one of start or end is required. |
+| End | `--end-col` | end, end_time, ended, finished, completed | CONFIRM | |
+| Records | (none) | not read | CONFIRM | `timings` counts rows; if the export has one row per job with a record count, note the count by hand in the report. |
+| Elapsed seconds | (none) | not read | CONFIRM | Ignored. `timings` computes end minus start, so a pre-computed seconds column is only a cross-check. |
+
+**Time format.** `timings` reads `YYYY-MM-DD HH:MM:SS[.fff]` (ISO) and the Liberty form `M/D/YY H:MM:SS:mmm`. It does
+**not** read Excel's `12/13/2026 2:05:00 PM`. In SQL Server, export with `CONVERT(varchar(23), <col>, 121)`. If the
+CSV went through Excel, re-save the time columns as `yyyy-mm-dd hh:mm:ss` first.
+
+**Time zone.** Times are read without a zone. Record which zone the 4.6 PROD export uses (server local or UTC) and
+make sure the 23.4 DEV evidence you compare it with is in the same zone, or shift one side before comparing.
+
+**Like for like.** Pick a 4.6 PROD job and a 23.4 DEV job of the same template family and similar record count. A
+PROD-vs-DEV comparison is hardware-dependent: report it as "23.4 DEV vs 4.6 PROD", never as a regression on its own.
+
+```powershell
+# PS> jumpbox. Real PROD history stays on the jumpbox.
+dgh timings jobs C:\work\evidence\46-prod\job_history.csv --source csv `
+  --job-col "<Job col>" --start-col "<Start col>" --end-col "<End col>" --doc-col "<Doc col>" `
+  --out C:\work\evidence\46-prod\timings-46
+```
+```zsh
+# WSL$ CloudPC, only with a masked copy of the export
+dgh timings jobs ~/work/evidence/46-prod/job_history.masked.csv --source csv \
+  --job-col "<Job col>" --start-col "<Start col>" --end-col "<End col>" --doc-col "<Doc col>" \
+  --out ~/work/evidence/46-prod/timings-46
+```
+**Expect:** `jobs.csv` and `report.md` in the new folder. **If it differs:** `need a job column` means a `--*-col` name
+does not match the header exactly (check spaces and case); `cannot read time` means the time format above.

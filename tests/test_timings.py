@@ -10,7 +10,7 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
-from docgenhandler import cli, timings # pyright: ignore[reportAttributeAccessIssue]
+from docgenhandler import cli, timings
 
 T0 = dt.datetime(2026, 12, 13, 13, 0, 0)
 

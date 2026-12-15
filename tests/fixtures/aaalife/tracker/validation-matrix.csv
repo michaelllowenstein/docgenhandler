@@ -1,0 +1,1 @@
+case_id,environment,template_id,template_version,source_system,fixture_id,workflow,scenario,baseline_reference,expected_result,actual_result,status,job_or_request_id,evidence_reference,defect_id,owner,executed_at_with_timezone

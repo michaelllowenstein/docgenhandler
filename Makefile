@@ -10,7 +10,7 @@ ifeq ($(OS),Windows_NT)
   PY := $(if $(wildcard .venv/Scripts/python.exe),.venv\Scripts\python.exe,py -3)
   SETUP := powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1
 else
-  DGH := bin/dgh
+  DGH := bash bin/dgh
   PY := $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
   SETUP := scripts/setup.sh
 endif
@@ -20,9 +20,10 @@ ARGS := $(foreach v,$(sort $(.VARIABLES)),$(if $(filter command line,$(origin $(
 
 FLOWS := open-day close-day dash standup sync-out sync-in note case \
   pass fail blocked pending env-check logs doctor design-pre \
-  design-checkin map-check xresponse-prep xresponse-check cp0 cp1 cp2 cp3 \
-  sample xsd corpus rehearsal-data stage-baseline stage-preflight stage-map stage-render \
-  stage-compare stage-triage stage-signoff stage-promote audit gate gates practice
+  design-checkin map-check xresponse-prep xresponse-check cp0 timings timings-compare cp1 \
+  cp2 cp3 sample xsd corpus rehearsal-data stage-baseline stage-preflight \
+  stage-map stage-render stage-compare stage-triage stage-signoff stage-promote audit gate \
+  gates practice
 
 .DEFAULT_GOAL := help
 .PHONY: help list guide doctor-tree setup test sync-files $(FLOWS)

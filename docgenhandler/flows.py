@@ -245,6 +245,34 @@ FLOWS: list[Flow] = [
           P("TEMPLATE", "template ID", None, "T014"), P("JOB", "job definition name", "unknown"),
           P("SUPPRESSED", "who confirmed delivery suppression", "CONFIRM")],
          "runbooks/daily/05-batch-intake-and-logs.md"),
+    Flow("timings", "batch", "per-job and per-document timings from saved logs, job history or output folders",
+         "Read-only. Turns evidence you already saved (Liberty or batch logs, a job-history CSV export, or "
+         "output/archive folders) into one row per job: documents, wall time, documents per minute, median, "
+         "p95 and max per document, the longest gap between documents, and which publish/deploy windows the "
+         "job overlapped. Writes documents.csv, jobs.csv and report.md to a new reports folder. It never "
+         "restarts, replays, submits or moves anything. Use it with runbooks/DEV-SLOWNESS-CHECKLIST.md.",
+         [S(["timings", "jobs", "{EVIDENCE}", "--source", "{SOURCE}", "--deploys", "{DEPLOYS}", "--out", "{REPORTS}/timings-{STAMP}"],
+            "per-job table with deploy overlaps (H1)", when="DEPLOYS"),
+          S(["timings", "jobs", "{EVIDENCE}", "--source", "{SOURCE}", "--out", "{REPORTS}/timings-{STAMP}"], "per-job table", when="!DEPLOYS")],
+         [P("EVIDENCE", "a log file or folder, a job-history CSV, or an output folder (one subfolder per job)", None,
+            "evidence/messages.log"),
+          P("DEPLOYS", "CSV of publish windows: start,end,label", "", "evidence/deploys.csv"),
+          P("SOURCE", "auto, logs, csv or files (a folder of logs needs logs)", "auto", "logs")],
+         "runbooks/TIMINGS.md"),
+    Flow("timings-compare", "batch", "slow job vs fast job: per-document, per-template and gaps, with H1-H5 hints",
+         "Read-only. Puts a slow job next to a normal one from the same evidence: wall time, documents per "
+         "minute, per-document median/p95/max, longest gap, and per-template medians. Prints inferred hints: "
+         "overlap with deploys (H1), uniform per-document slowdown (H1-H4), waiting between documents (H3/H4) "
+         "or one template much slower (H5). Writes compare.json and report.md to a new reports folder.",
+         [S(["timings", "compare", "{EVIDENCE}", "--source", "{SOURCE}", "--slow", "{SLOW}", "--fast", "{FAST}", "--deploys", "{DEPLOYS}",
+             "--out", "{REPORTS}/timings-compare-{STAMP}"], "side by side with deploy overlaps", when="DEPLOYS"),
+          S(["timings", "compare", "{EVIDENCE}", "--source", "{SOURCE}", "--slow", "{SLOW}", "--fast", "{FAST}",
+             "--out", "{REPORTS}/timings-compare-{STAMP}"], "side by side", when="!DEPLOYS")],
+         [P("EVIDENCE", "same evidence as the timings target", None, "evidence/messages.log"),
+          P("SLOW", "job ID of the slow run", None, "J200"), P("FAST", "job ID of a normal run", None, "J100"),
+          P("DEPLOYS", "CSV of publish windows: start,end,label", "", "evidence/deploys.csv"),
+          P("SOURCE", "auto, logs, csv or files (a folder of logs needs logs)", "auto", "logs")],
+         "runbooks/TIMINGS.md"),
     Flow("cp1", "batch", "batch checkpoint 1, pickup: reconcile input, archive and output folders",
          "Matches files by key across the three folders: waiting, stuck_in_input, complete, "
          "archived_no_output, output_no_archive. Repeat every few minutes. Never drop a second copy.",
@@ -397,6 +425,7 @@ COMMANDS = [
     ("jira summary", "Jira CSV exports: buckets, gates in order, overdue, unassigned, clusters"),
     ("migrate plan", "migration path: action, priority, wave and planned date per family"),
     ("inventory import", "classify the repository document list into families and roles"),
+    ("timings jobs|compare", "read-only per-job/per-document timings from logs, job history or output folders; slow vs fast"),
     ("pf validate", "pre-flight: bytes, parser limits, XSD, fields, business rules (XP codes)"),
     ("pf profile / profile-diff / infer-xsd", "structural fingerprint, shape comparison, schema inference"),
     ("pf mask", "deterministic pseudonymisation with DGH_MASK_SALT"),
@@ -669,7 +698,7 @@ def export_make() -> str:
         "  PY := $(if $(wildcard .venv/Scripts/python.exe),.venv\\Scripts\\python.exe,py -3)",
         "  SETUP := powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\setup.ps1",
         "else",
-        "  DGH := bin/dgh",
+        "  DGH := bash bin/dgh",
         "  PY := $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)",
         "  SETUP := scripts/setup.sh",
         "endif",
@@ -721,7 +750,7 @@ def export_just() -> str:
         "",
         'set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command"]',
         "",
-        'dgh := if os_family() == "windows" { \'.\\dgh.cmd\' } else { "bin/dgh" }',
+        'dgh := if os_family() == "windows" { \'.\\dgh.cmd\' } else { "bash bin/dgh" }',
         "",
         'py := if os_family() == "windows" { if path_exists(".venv/Scripts/python.exe") == "true" { \'.venv\\Scripts\\python.exe\' } else { "py -3" } } else { if path_exists(".venv/bin/python") == "true" { ".venv/bin/python" } else { "python3" } }',
         "",

@@ -3,7 +3,13 @@
 Start here:
 
 - **[BUILD-FROM-SCRATCH.md](BUILD-FROM-SCRATCH.md)** takes a clean laptop, jumpbox or CloudPC to a tested, configured `dgh`, with commentary on why each stage exists.
+- **[UPDATE.md](UPDATE.md)** brings an existing folder to a new release without losing your engagement edits (`scripts/update-in-place.sh`).
+- **[SETUP-CLOUDPC-JUMPBOX.md](SETUP-CLOUDPC-JUMPBOX.md)** finishes the CloudPC (WSL + Windows) and jumpbox setup, step by step, with the target folder layout.
+- **[JUMPBOX-WORKSPACE.md](JUMPBOX-WORKSPACE.md)** moves files between the CloudPC and the jumpbox and sets up a zsh-like PowerShell there (`scripts/jumpbox-profile.ps1`).
+- **DEV slowness:** [DEV-SLOWNESS-CHECKLIST.md](DEV-SLOWNESS-CHECKLIST.md) (one page to fill in), [DEV-SLOWNESS-INVESTIGATION.md](DEV-SLOWNESS-INVESTIGATION.md) (hypotheses H1 to H5 and the read-only jumpbox procedure), [TIMINGS.md](TIMINGS.md) (`dgh timings`, `make timings`, `make timings-compare`).
 - **[FIELD-GUIDE.md](FIELD-GUIDE.md)** is the set of reps: the command sequences you will repeat daily, grouped by what you are working on (xPression framework, xDesign, xResponse prep, batch checkpoints, sample files, triage, status).
+
+- **`make guide` / `just guide`** prints the same reps and stage procedures as runnable targets, with each target's responsibility, parameters and steps, right in the terminal.
 
 Then two sets of procedures:
 

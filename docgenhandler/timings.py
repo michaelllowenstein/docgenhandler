@@ -174,7 +174,7 @@ def events_from_csv(paths: list[Path], opts: dict) -> tuple[list[Event], dict]:
         stats["files"] += 1
         with f.open(encoding="utf-8-sig", newline="") as fh:
             rd = csv.DictReader(fh)
-            header: list[str] = rd.fieldnames or [] # pyright: ignore[reportAssignmentType]
+            header = rd.fieldnames or []
             cols = {k: _col(header, k, opts.get(f"{k}_col")) for k in CSV_COLS}
             if not cols["job"] or not (cols["start"] or cols["end"]):
                 raise ValueError(f"{f.name}: need a job column and a start or end column; header is {header}. "
@@ -185,7 +185,7 @@ def events_from_csv(paths: list[Path], opts: dict) -> tuple[list[Event], dict]:
                 tmpl = row[cols["template"]].strip() if cols["template"] else ""
                 for key, kind in (("start", "start"), ("end", "end")):
                     if cols[key] and row[cols[key]].strip():
-                        t: dt.datetime = parse_ts(row[cols[key]]) or _when(row[cols[key]]) # pyright: ignore[reportAssignmentType]
+                        t = parse_ts(row[cols[key]]) or _when(row[cols[key]])
                         events.append(Event(t, job, doc, tmpl, kind, f.name))
                         stats["used"] += 1
     return events, stats
@@ -265,7 +265,7 @@ def documents(events: list[Event]) -> list[Doc]:
     return docs
 
 
-def jobs(events: list[Event], docs: list[Doc], deploys: list[tuple[dt.datetime, dt.datetime, str]] = ()) -> list[Job]: # pyright: ignore[reportArgumentType]
+def jobs(events: list[Event], docs: list[Doc], deploys: list[tuple[dt.datetime, dt.datetime, str]] = ()) -> list[Job]:
     span: dict[str, list[dt.datetime]] = {}
     for e in events:
         span.setdefault(e.job, []).append(e.ts)
@@ -298,7 +298,7 @@ def load_deploys(path: str | None) -> list[tuple[dt.datetime, dt.datetime, str]]
         for i, r in enumerate(csv.DictReader(fh), 1):
             r = {k.lower().strip(): (v or "").strip() for k, v in r.items()}
             a = _when(r.get("start") or r.get("time"))
-            b = _when(r.get("end")) or a + dt.timedelta(minutes=10) # pyright: ignore[reportOptionalOperand]
+            b = _when(r.get("end")) or a + dt.timedelta(minutes=10)
             out.append((a, b, r.get("label") or r.get("what") or f"deploy {i}"))
     return out
 
@@ -330,7 +330,7 @@ def compare(all_jobs: list[Job], slow: str, fast: str) -> dict:
     if s.overlaps and not f.overlaps:
         hints.append(f"H1 contention: the slow job overlaps deploy windows ({', '.join(s.overlaps)}); the fast one does not.")
     if len(rated) >= 2:
-        top = max(rated, key=rated.get) # pyright: ignore[reportCallIssue, reportArgumentType]
+        top = max(rated, key=rated.get)
         rest = [v for t, v in rated.items() if t != top]
         if rated[top] >= 2 and rated[top] >= 2 * statistics.median(rest):
             hints.append(f"H5 single template: {top} is {rated[top]}x slower per document while the others are "

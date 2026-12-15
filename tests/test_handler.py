@@ -26,7 +26,9 @@ from docgenhandler import (cli, dashboard, jira, mapping, matrix, migrate, ops, 
 ROOT = Path(__file__).resolve().parent.parent
 XP = ROOT / "examples" / "xpkit"
 XP_CFG = XP / "xpkit.config.json"
-ENG = ROOT / "engagements" / "aaalife"
+# a frozen copy of the shipped engagement: the live engagements/aaalife is yours to edit
+ENG = ROOT / "tests" / "fixtures" / "aaalife"
+LIVE_ENG = ROOT / "engagements" / "aaalife"
 SAMPLE = ENG / "samples" / "T001_policy.masked.xml"
 
 
@@ -463,6 +465,11 @@ class ToolsAndWorkspace(Base):
     def test_xml_peek_runs(self):
         self.assertEqual(toolbox.run("xml-peek", [str(SAMPLE), "--count", "1"]), 0)
 
+    def test_live_engagement_still_loads(self):
+        """Your edited engagement must still parse; its values are yours, so they are not asserted."""
+        ws = workspace.load(LIVE_ENG)
+        preflight.load_config(ws.path("preflight"))
+
     def test_engagement_workspace_resolves(self):
         ws = workspace.load(ENG)
         self.assertEqual(ws.deadline, dt.date(2026, 12, 31))
@@ -555,3 +562,14 @@ class Flows(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BareCommand(unittest.TestCase):
+    def test_no_command_prints_help_and_hint(self):
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            rc = cli.main([])
+        self.assertEqual(rc, 2)
+        self.assertIn("usage: dgh", out.getvalue())
+        self.assertIn("no command given", err.getvalue())
+        self.assertNotIn("required: cmd", err.getvalue())

@@ -8,7 +8,7 @@
 
 set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command"]
 
-dgh := if os_family() == "windows" { '.\dgh.cmd' } else { "bin/dgh" }
+dgh := if os_family() == "windows" { '.\dgh.cmd' } else { "bash bin/dgh" }
 
 py := if os_family() == "windows" { if path_exists(".venv/Scripts/python.exe") == "true" { '.venv\Scripts\python.exe' } else { "py -3" } } else { if path_exists(".venv/bin/python") == "true" { ".venv/bin/python" } else { "python3" } }
 
@@ -153,6 +153,14 @@ xresponse-check TEMPLATE *ARGS:
 # batch checkpoint 0, before the drop: validate, split, seal, log
 cp0 FILE TEMPLATE *ARGS:
     @{{dgh}} flow cp0 FILE={{quote(FILE)}} TEMPLATE={{quote(TEMPLATE)}} {{ARGS}}
+
+# per-job and per-document timings from saved logs, job history or output folders
+timings EVIDENCE *ARGS:
+    @{{dgh}} flow timings EVIDENCE={{quote(EVIDENCE)}} {{ARGS}}
+
+# slow job vs fast job: per-document, per-template and gaps, with H1-H5 hints
+timings-compare EVIDENCE SLOW FAST *ARGS:
+    @{{dgh}} flow timings-compare EVIDENCE={{quote(EVIDENCE)}} SLOW={{quote(SLOW)}} FAST={{quote(FAST)}} {{ARGS}}
 
 # batch checkpoint 1, pickup: reconcile input, archive and output folders
 cp1 INPUT ARCHIVE OUTPUT *ARGS:
