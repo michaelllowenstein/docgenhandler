@@ -23,7 +23,7 @@ candidate = "corpus/candidate"               # real 23.4 outputs, same layout (g
 reports = "reports"                          # every run writes a new folder here (gitignored)
 journal = "journal"                          # events.jsonl + snapshots.csv (committed, merges on sync)
 audit = "audit/dev.toml"
-jira = ["jira/core_technology_2026-12-09.csv", "jira/outstanding_2026-12-11.csv"]
+jira = ["jira/core_technology_2026-12-09.csv", "jira/outstanding_2026-12-11.csv", "jira/core_technology_2026-12-16.csv"]
 
 # Promotion gates from the Dec 9 status runbook, in order. `depends` keys must close first.
 [[gate]]
