@@ -15,6 +15,7 @@ import difflib
 import hashlib
 import json
 import re
+import shutil
 import subprocess
 import tempfile
 import time
@@ -83,7 +84,25 @@ def text_of(path: Path, rules: Rules) -> str:
     return text
 
 
+POPPLER_MISSING = "Poppler not installed: PDF text and pages read with pypdf; fonts and raster not checked"
+
+
+def _poppler() -> bool:
+    return shutil.which("pdfinfo") is not None and shutil.which("pdftotext") is not None
+
+
+def _pypdf():
+    try:
+        import pypdf
+        return pypdf
+    except ImportError:
+        raise RuntimeError("PDF compare needs Poppler (pdfinfo, pdftotext) or pypdf. "
+                           "Install one: pip install pypdf  (or add Poppler's bin folder to PATH)") from None
+
+
 def pdf_pages(path: Path) -> tuple[int, list[str]]:
+    if not _poppler():
+        return len(_pypdf().PdfReader(str(path)).pages), [POPPLER_MISSING]
     out, err = run("pdfinfo", str(path))
     m = re.search(r"^Pages:\s+(\d+)$", out.decode("utf-8", "replace"), re.M)
     if not m:
@@ -92,6 +111,9 @@ def pdf_pages(path: Path) -> tuple[int, list[str]]:
 
 
 def pdf_text(path: Path) -> tuple[str, list[str]]:
+    if not _poppler():
+        reader = _pypdf().PdfReader(str(path))
+        return "\n\f".join((pg.extract_text() or "") for pg in reader.pages), [POPPLER_MISSING]
     out, err = run("pdftotext", "-layout", "-enc", "UTF-8", str(path), "-")
     return out.decode("utf-8"), [err] if err else []
 
@@ -217,7 +239,7 @@ def compare_one(rel: str, left: Path, right: Path, rules: Rules, artifacts: Path
             if a != b:
                 issues.append("text_changed")
                 row["diff"] = unified(a, b, rules, rel)[:80]
-            if rules.check_fonts:
+            if rules.check_fonts and shutil.which("pdffonts"):
                 fa, fb = pdf_fonts(left), pdf_fonts(right)
                 if fa != fb:
                     issues.append("fonts_changed")
@@ -226,7 +248,7 @@ def compare_one(rel: str, left: Path, right: Path, rules: Rules, artifacts: Path
                         "added": sorted(set(fb) - set(fa)),
                         "changed": sorted(k for k in set(fa) & set(fb) if fa[k] != fb[k]),
                     }
-            if rules.raster_dpi and pa == pb:
+            if rules.raster_dpi and pa == pb and shutil.which("pdftoppm"):
                 regions = rules.regions_for(template)
                 if regions and Image is None:
                     row["warnings"].append("region masks need Pillow; raster compared without them")

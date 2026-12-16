@@ -75,7 +75,16 @@ The workspace is found from `--ws PATH`, then `DGH_WORKSPACE`, then the nearest 
 python -m unittest discover -s tests -t .
 ```
 
-135 tests: the 60 ported docgenplus, CCM-lab and audit tests plus 75 for the new modules, including entry-point and packaging checks (`dgh flow --help`, `make guide` and `just guide` on a clean export, release manifest). Tests read a frozen copy of the engagement in `tests/fixtures/aaalife`, so editing `engagements/aaalife` never breaks them. They run in a few seconds, write only to temporary folders, and skip PDF checks when Poppler or pypdf is missing.
+155 tests (1.1.7): the 60 ported docgenplus, CCM-lab and audit tests plus 75 for the new modules, including entry-point and packaging checks (`dgh flow --help`, `make guide` and `just guide` on a clean export, release manifest). Tests read a frozen copy of the engagement in `tests/fixtures/aaalife`, so editing `engagements/aaalife` never breaks them. They run in a few seconds, write only to temporary folders, and skip PDF checks when Poppler or pypdf is missing.
+
+### Every command, end to end, on mock data
+
+```
+dgh tools run make-mock ~/work/mock                 # synthetic XML, PDF, PostScript, logs, job history, PFISH folders, Jira
+dgh tools run smoke-all ~/work/mock ~/work/smoke-1  # runs all 80 command steps in a scratch workspace
+```
+
+`runbooks/COMMANDS-MOCK.md` lists every step with its exact arguments and expected exit code. If a command fails on real data but passes on mock, the tool works and the input or environment differs: start with `dgh doctor`.
 
 ## make and just
 

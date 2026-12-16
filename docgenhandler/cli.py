@@ -71,10 +71,14 @@ def cmd_doctor(a) -> int:
 
 
 def cmd_xml_validate(a) -> int:
-    problems = []
-    for f in a.files:
-        problems += [p.as_dict() for p in xmlkit.validate(Path(f), Path(a.xsd) if a.xsd else None)]
-    _print({"files": len(a.files), "valid": not problems, "problems": problems})
+    problems, files = [], []
+    for f in a.files:   # a folder means every *.xml in it (recursively)
+        files += sorted(Path(f).rglob("*.xml")) if Path(f).is_dir() else [Path(f)]
+    if not files:
+        raise ValueError(f"no .xml files in {', '.join(a.files)}")
+    for f in files:
+        problems += [p.as_dict() for p in xmlkit.validate(f, Path(a.xsd) if a.xsd else None)]
+    _print({"files": len(files), "valid": not problems, "problems": problems})
     return 1 if problems else 0
 
 
@@ -122,6 +126,10 @@ def cmd_compare(a) -> int:
     compare.write_report(report, out)
     print(compare.markdown(report))
     if report["errors"]:
+        # name each document that could not be compared, so the cause is on screen, not only in parity.json
+        for d in report["documents"]:
+            if d.get("error"):
+                print(f"dgh: compare error: {d['document']}: {d['error']}", file=sys.stderr)
         return 2
     return 0 if report["pass"] else 1
 
@@ -367,9 +375,9 @@ def build() -> argparse.ArgumentParser:
     s.add_argument("--param", action="append", default=[])
     s.set_defaults(fn=cmd_xsl_run)
 
-    s = sub.add_parser("normalize")
-    s.add_argument("record")
-    s.add_argument("output")
+    s = sub.add_parser("normalize", help="turn one flat record (.json object or one-row .csv) into XML")
+    s.add_argument("record", help="a .json file holding one object, or a .csv file with one data row")
+    s.add_argument("output", help="the .xml file to write")
     s.add_argument("--root", default="record")
     s.add_argument("--fields")
     s.add_argument("--ns")

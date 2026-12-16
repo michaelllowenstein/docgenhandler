@@ -26,7 +26,7 @@ def load_record(path: Path) -> dict[str, str]:
             raise ValueError(f"Expected one CSV row, found {len(rows)}")
         data = rows[0]
     else:
-        raise ValueError("Expected .json or .csv")
+        raise ValueError(f"{path.name}: expected a .json or .csv record (for XML input use `dgh pf normalize`)")
     bad = [k for k, v in data.items() if not isinstance(v, (str, type(None)))]
     if bad:
         raise ValueError(f"Nested values not supported for fields: {bad}")

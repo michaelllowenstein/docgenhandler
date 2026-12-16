@@ -76,7 +76,9 @@ def run(ws: Workspace, real: bool = False, count: int = 100, seed: int = 1, inje
     compare.write_report(parity, out / "parity")
     failing = sum(1 for t in parity["templates"].values() if t["failing"])
     log(f"   {parity['counts']['templates']} templates, {failing} with differences, {parity['errors']} compare errors")
-    stages["compare"] = 2 if parity["errors"] else (0 if parity["pass"] else 1)
+    # In a rehearsal the injected mutations include unparseable XML on purpose, so a compare error on the
+    # candidate is an expected finding (1), not a tool error (2). With --real it stays 2: real files should parse.
+    stages["compare"] = (2 if real else 1) if parity["errors"] else (0 if parity["pass"] else 1)
 
     log("== 5/6 tracker status")
     if not (trk / "inventory.csv").exists():

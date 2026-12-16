@@ -21,6 +21,9 @@ TOOLS = {
     "xmllint": (["xmllint", "--version"], False),
     "xsltproc": (["xsltproc", "--version"], False),
     "git": (["git", "--version"], False),
+    # PostScript conversion for pf verify (CORE-670): gs on Linux, gswin64c on Windows
+    "gs": (["gs", "--version"], False),
+    "gswin64c": (["gswin64c", "--version"], False),
 }
 
 
@@ -64,7 +67,7 @@ def _toolkit_commit() -> str | None:
 
 def collect() -> dict:
     py_mods = {}
-    for mod in ("lxml", "PIL"):
+    for mod in ("lxml", "PIL", "pypdf"):   # pypdf: PDF compare and pf words without Poppler
         try:
             py_mods[mod] = getattr(__import__(mod), "__version__", "present")
         except ImportError:

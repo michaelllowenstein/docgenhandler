@@ -1,6 +1,6 @@
 # Updating docgenhandler on a machine that already has it
 
-15 December 2026 · docgenhandler 1.1.6
+16 December 2026 · docgenhandler 1.1.7
 
 Use this when a new release zip or bundle arrives and the folder already exists (laptop WSL, jumpbox, CloudPC). For a first install, use `BUILD-FROM-SCRATCH.md`.
 
@@ -20,8 +20,8 @@ Extract the update script alone first, then run it against the zip:
 
 ```
 WSL$  cd ~/work/docgenhandler
-WSL$  unzip -o -j /mnt/c/work/docgenhandler-1.1.6.zip docgenhandler/scripts/update-in-place.sh -d scripts/
-WSL$  bash scripts/update-in-place.sh /mnt/c/work/docgenhandler-1.1.6.zip
+WSL$  unzip -o -j /mnt/c/work/docgenhandler-1.1.7.zip docgenhandler/scripts/update-in-place.sh -d scripts/
+WSL$  bash scripts/update-in-place.sh /mnt/c/work/docgenhandler-1.1.7.zip
 ```
 
 The script:
@@ -34,8 +34,8 @@ The script:
 
 **Expect** these lines:
 
-- `docgenhandler 1.1.6: N file(s) updated, M added`
-- `release    tree matches release 1.1.6`
+- `docgenhandler 1.1.7: N file(s) updated, M added`
+- `release    tree matches release 1.1.7`
 - `Ran 145 tests ... OK (skipped=1 without Ghostscript)`
 
 The exit code is 0.
@@ -46,14 +46,14 @@ The exit code is 0.
 - `launchers not executable`: the script already fixed this. Rerun `dgh doctor`.
 - A test fails: send the output. Your previous code is in `.dgh-backup/<stamp>.tgz`. Roll back with `tar -xzf .dgh-backup/<stamp>.tgz`.
 
-**If the folder is your own git repo,** commit the update so your history matches the files: `git add -A && git commit -m "docgenhandler 1.1.6"`.
+**If the folder is your own git repo,** commit the update so your history matches the files: `git add -A && git commit -m "docgenhandler 1.1.7"`.
 
 ## B. Folder cloned from the release bundle
 
 ```
 WSL$  cd ~/work/docgenhandler
 WSL$  git status --short            # commit or stash your engagement edits first
-WSL$  git pull /mnt/c/work/docgenhandler-1.1.6.bundle main
+WSL$  git pull /mnt/c/work/docgenhandler-1.1.7.bundle main
 WSL$  scripts/setup.sh
 ```
 
@@ -62,7 +62,7 @@ WSL$  scripts/setup.sh
 ## C. Windows (jumpbox, CloudPC)
 
 ```
-PS>   Expand-Archive -Force C:\work\docgenhandler-1.1.6.zip C:\work\_new
+PS>   Expand-Archive -Force C:\work\docgenhandler-1.1.7.zip C:\work\_new
 PS>   robocopy C:\work\_new\docgenhandler C:\work\docgenhandler /E /XD engagements
 PS>   robocopy C:\work\_new\docgenhandler\engagements C:\work\docgenhandler\engagements /E /XC /XN /XO
 PS>   cd C:\work\docgenhandler; .\scripts\setup.ps1
@@ -74,4 +74,4 @@ The second robocopy adds only engagement files you do not have. `/XC /XN /XO` sk
 
 - `make guide` or `just guide` shows the developer guide.
 - `dgh doctor` (or `make doctor-tree`) shows whether the folder still matches the release, at any time.
-- Record it: `dgh log --kind decision "dgh 1.1.6 installed on <machine>"`.
+- Record it: `dgh log --kind decision "dgh 1.1.7 installed on <machine>"`.

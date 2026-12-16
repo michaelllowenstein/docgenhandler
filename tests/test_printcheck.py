@@ -92,6 +92,10 @@ class PostScript(Base):
             self.assertIn("VF008", codes)
 
 
+HAVE_WORDS = bool(shutil.which("pdftotext") or importlib.util.find_spec("pypdf"))
+
+
+@unittest.skipUnless(HAVE_WORDS, "no word-position reader (Poppler pdftotext or pypdf)")
 class Regions(Base):
     def setUp(self):
         super().setUp()

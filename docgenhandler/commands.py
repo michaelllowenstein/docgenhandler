@@ -175,7 +175,13 @@ def cmd_pf_verify(a) -> int:
 def cmd_pf_words(a) -> int:
     """Word positions on one PDF page (points, top-left origin), to find an envelope-window box."""
     from . import printcheck
-    ws, method = printcheck.words(Path(a.pdf), a.page)
+    pdf = Path(a.pdf)
+    if not pdf.is_file():
+        raise FileNotFoundError(f"{pdf} not found")
+    if pdf.read_bytes()[:5] != b"%PDF-":
+        raise ValueError(f"{pdf.name} is not a PDF. pf words reads PDF only; for PostScript convert first: "
+                         f"gs -q -dSAFER -dBATCH -dNOPAUSE -sDEVICE=pdfwrite -o out.pdf {pdf.name}")
+    ws, method = printcheck.words(pdf, a.page)
     if ws is None:
         print("no word positions: install Poppler (pdftotext) or pypdf", file=sys.stderr)
         return 2
@@ -234,6 +240,8 @@ def cmd_pf_explain(a) -> int:
 # ------------------------------------------------------------------ data
 
 def cmd_data_synth(a) -> int:
+    if Path(a.sample).is_dir():
+        raise ValueError(f"{a.sample} is a folder; data synth takes ONE sample XML file (e.g. {a.sample}/<one file>.xml)")
     _print(testdata.synth(Path(a.sample), Path(a.out), a.count, a.seed, include_sample_as_t001=not a.no_sample))
     return 0
 
@@ -511,6 +519,9 @@ def cmd_sync(a) -> int:
         out = Path(a.out) if a.out else Path.cwd() / f"docgenhandler-{dt.datetime.now():%Y%m%d-%H%M}.zip"
         _print(sync.pack(repo, out))
         return 0
+    if not a.zip:
+        raise ValueError(f"sync {a.action} needs the bundle: dgh sync {a.action} <zip>"
+                         + (" [dest]" if a.action in ("plan", "apply") else ""))
     if a.action == "verify":
         problems = sync.verify(Path(a.zip))
         for p in problems:
@@ -546,6 +557,8 @@ def cmd_ops_logscan(a) -> int:
 
 
 def cmd_ops_reconcile(a) -> int:
+    if not (a.input or a.archive or a.output):
+        raise ValueError("ops reconcile needs at least one of --input, --archive, --output (the PFISH folders)")
     rep = ops.reconcile(Path(a.input) if a.input else None, Path(a.archive) if a.archive else None,
                         Path(a.output) if a.output else None, a.glob, a.key, a.stale)
     if a.json:
