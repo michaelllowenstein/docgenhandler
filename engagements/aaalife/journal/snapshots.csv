@@ -1,2 +1,3 @@
 date,days_left,business_days_left,target,templates_passed,templates_failed,templates_blocked,templates_pending,templates_touched,cases,cases_pass,cases_fail,cases_blocked,cases_pending,cases_approved_diff,defects_open,defects_open_high,defects_closed,jira_issues,jira_open,jira_active,jira_done,jira_open_defects,jira_unassigned,jira_overdue,events
 2026-12-16,15,11,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,221,147,59,15,40,101,4,0
+2026-12-17,14,10,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,221,147,59,15,40,101,4,1
