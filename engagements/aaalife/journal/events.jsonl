@@ -5,3 +5,4 @@
 {"ts": "2026-12-13T21:24:09-06:00", "date": "2026-12-13", "kind": "run", "text": "pf word-fix samples/sample_documents: 1 still need a look", "refs": [], "actor": "root", "host": "vm"}
 {"ts": "2026-12-17T04:08:09-06:00", "date": "2026-12-17", "kind": "run", "text": "migrate plan: 32 in scope, 4.0/day required", "refs": [], "actor": "m", "host": "MSI"}
 {"ts": "2026-12-19T00:23:11-06:00", "date": "2026-12-19", "kind": "decision", "text": "dgh 1.1.8 installed on laptop.", "refs": [], "actor": "m", "host": "MSI"}
+{"ts": "2026-12-19T06:24:58+00:00", "date": "2026-12-19", "kind": "decision", "text": "1.1.8 installed on cloud_pc.", "refs": [], "actor": "m", "host": "CP-p93061-TZ5MW"}
