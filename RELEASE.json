@@ -1,5 +1,5 @@
 {
- "based_on_commit": "536e519",
+ "based_on_commit": "1e7c1db",
  "defaults": {
   "engagements/aaalife/audit/dev.toml": "4fe5c1e1cfaeabee58997e3f60130f938259d6ed1c6c24bf3000d09058404fc4",
   "engagements/aaalife/jira/core_technology_2026-12-09.csv": "166cc8ae40c0203810fbafd8cf453e4a8f656afc583c444ae2b402842fedcf45",
@@ -14,6 +14,7 @@
   "engagements/aaalife/tracker/defects.csv": "25d5f88efb053e598e467fac9acd24f4d554c7944347d1f64618efe227e9bb1a",
   "engagements/aaalife/tracker/inventory.csv": "4dc3da68405603ecc40d87ec59368a28c73b23f4a3952fb1b4e67bb9be9e6e7f",
   "engagements/aaalife/tracker/validation-matrix.csv": "1d3f0cfb1870d158687d3832558875746ba79cfa4bc1300c96f6559bad76820d",
+  "engagements/aaalife/watch.toml": "da935578c7d2fb76394fcb5a08897085f9d2746ec692e5f533479dfcd75a3532",
   "engagements/aaalife/workspace.toml": "9b52ff0ebc118b6f9a1e2d751673dc2efd040d474905fe6668d620a1dca7f4f4"
  },
  "executable": [
@@ -29,11 +30,11 @@
   "tools/xml-peek.py"
  ],
  "files": {
-  "Makefile": "e4006d89b6bf00e7f07bcec4932dd2275786a9943763e6c82f15daf90031792f",
+  "Makefile": "6d35266d443177df725e2da390eaaacb751317123d4c49bc4e0c024766ff0a9e",
   "bin/dgh": "900c2afbb49ea485c1ae7107bfa60f2ef40e7a04ad6094cda0300afb19fa5668",
   "dgh.cmd": "487a49f480b23423951ff868e9c407ea1dfef3599edc6b785b60e92f1d4f3c6d",
   "dgh.ps1": "1d11000a59b5218c1b628f9f315dfbc28987665a9331259427ce9d677bcede23",
-  "docgenhandler/__init__.py": "4b04ce162138efad2318f626e89bde79ba65abb42cb2d91ab4718d306def035f",
+  "docgenhandler/__init__.py": "03c88d6ad154fafacae484b97da2d9dbff534b1e1c87496d027d4d4da62b8499",
   "docgenhandler/__main__.py": "13a1a5b340cdcfc1902b62be90e508c7c71886000d5bf087e7854aadf09fb35e",
   "docgenhandler/audit/__init__.py": "19bd511156b5a80c0ffb8dad12ddf4c32044da7b825e088b5d7952976c1d5522",
   "docgenhandler/audit/checks.py": "a872d0a53fe807c67dd3e8acd925d6547c9480122576eabeb1d0263be1947f50",
@@ -46,14 +47,14 @@
   "docgenhandler/ccm/engine.py": "4f8aca323c31274b6f8f56fac3fe2fd8e19ae04de90a7e58b674ec77654fdc5a",
   "docgenhandler/ccm/model.py": "aad81a618011a93414a346efcbd3b7ff5c86065892de265945fe825cdccfdbc8",
   "docgenhandler/ccm/respond.py": "950048d538ff28307e60876f0fa175fc7f016a76d7fce2e7986a4450443e3dfd",
-  "docgenhandler/cli.py": "ea4da095f3db7574bc21a842e7d662ab87c1fbeecc6d1330853158a781425066",
-  "docgenhandler/commands.py": "4108cab83848034c5696361190d904853e74c1cd8ae0d2f1424740fe182f4bab",
+  "docgenhandler/cli.py": "07b897ca82e26c6e625c63aa998457e32aff2108f3b4601a6470cfb6f3e31884",
+  "docgenhandler/commands.py": "102508adb9bc6694a0974b1a9447b6be06e8d6ed48e7c78a0fa17ba355b40b19",
   "docgenhandler/compare.py": "86e07228feaa53afd7204a583749fe8a7b155d5b2482f7ef9c7e332cf07f7d96",
   "docgenhandler/config.py": "c01e5aed1238f5c894ccf431c91245f75cdf642cd09bc57a8772957ed043287d",
   "docgenhandler/dashboard.py": "34b27610de51813d71aca293910e005d9358def25cc10331ea8c9ba1a32dd218",
   "docgenhandler/doctor.py": "bd0e4f9b5392ed171cf40887380a36a7450267f6538794cf1cdc2b0a4ddb316d",
   "docgenhandler/engine.py": "dfabb5cf5ed90033c661317f663cc693fa9a84b9601a3543da91c0b53666fd38",
-  "docgenhandler/flows.py": "ed458299cc8a624a406787489c27605c1602eecf88c419e5a305708c004f88a9",
+  "docgenhandler/flows.py": "e555be3feb8e85a624afc7b0e83e4d85707d29651e3f24ffebcb05ec88e0ce51",
   "docgenhandler/gate.py": "92a22c7c782500cccb9590fa64f408ade221f92b10ebc753676f33bbed67e49a",
   "docgenhandler/inventory.py": "6ade114cbac61c6810afd7c3af94046fe8625123fac08c21ecc4ce34a2a16815",
   "docgenhandler/jira.py": "65c37aeff2d70e865e6c05073e53423b4d08e1904994e1b997fa099c44eef989",
@@ -71,9 +72,10 @@
   "docgenhandler/timings.py": "5b2471e0a2bfbb091a4b0a337393eecb96f333d0685e3a53443c262b72f0e99e",
   "docgenhandler/toolbox.py": "2d6b0ac20342875810fd4e15cddd3cd25e3fb59ce914bea0a7dc18f470972d01",
   "docgenhandler/tracker.py": "5531487ecbe7468e40f8ed0d2efd13dac43cce007b993ea2bc7004d6c4c5eb2b",
+  "docgenhandler/watch.py": "b1841413c21660b78aaf0a607ce3188329644fb207ce752ef4bfa338f5758534",
   "docgenhandler/workspace.py": "04f2e8cb0f560a610303f09bcd1f2aad688dc59c4f47e264d228f856ae948c13",
   "docgenhandler/xmlkit.py": "ad5ee2d63895194903ee7c3b580c50c008df8961ac0fc07694cc48db129e7015",
-  "justfile": "37ed7d3d8f725f079ae5905fac551346d99ceb694e5f6ecf6ff86c9dc9df09bf",
+  "justfile": "683ee152839e5f30a1515e949c7eb983f4fa3ac4e397891ea276d35b12e0347f",
   "pyproject.toml": "853776dbf24765f90b52d04d4f1b34dbcf1aa2108a14197d52dd540a22a8ce94",
   "scripts/dgh-aliases.sh": "9c496f4af6be670a55c8870ea8281d7ad64be2689adc4ba2c104c88781f18409",
   "scripts/dgh-profile.ps1": "41fdf41d042e8beddf38ba75cc23a7614985455d26305db2df82f05a889b9d0a",
@@ -112,12 +114,13 @@
   "tests/test_release.py": "fa393358ab411763cf050c05d5be65d842fb2bf12e5cc084e3b04619231551a4",
   "tests/test_timings.py": "95edd471959eb0ba4695bd52a81736fedf546425acd1c70dccaf241acf25ee01",
   "tests/test_usability.py": "821653f3dc7b94c7f38b182172d03d4d4968fc558400f6e0386fba29748af26c",
+  "tests/test_watch.py": "d1d049c4e05fc310ad41ff47336ebd9c030f100d155191e68e943129f6212b33",
   "tools/env-reach.ps1": "bb1bf3f8094ee74fd8f1b9434f1b25a44ef35b873ee69003649bb499a28a59bd",
   "tools/letter-codes.py": "c91ce2db420c34c3a4affe5bfd8ed995d392d8a968e93dc45057303a7d5b6082",
-  "tools/make-mock.py": "a6040d529b6974661302ed01ae9aa44499b7a1587c288fdb79467c70528e5c12",
+  "tools/make-mock.py": "a5f250da67976f210f25244384e4ae899437b3e201f2ee141231f222b1ceb765",
   "tools/pull-day-logs.sh": "83f6f3590e960b9e216fde5ff70d58c2cfa7f5345eeb1763bc523afc45a0ada4",
-  "tools/smoke-all.py": "b04f40bdf314602cdda0f517f25557c9b1cc171ec2d95b968ae1a01fc7eae67e",
+  "tools/smoke-all.py": "ae69889699ed77437a1238b992848e419dcc780b5d4cd1d339ec50bd1e473845",
   "tools/xml-peek.py": "4fbe65abc20e08954701a2974409e8c03a13c75a7b3b1b6b3d28257b7400aba7"
  },
- "version": "1.1.7"
+ "version": "1.1.8"
 }

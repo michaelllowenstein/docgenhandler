@@ -122,6 +122,21 @@ FLOWS: list[Flow] = [
          [S(["log", "--kind", "{KIND}", "{TEXT}"], "plain journal line", when="TEXT")],
          [P("TEXT", "what happened", None, "waiting on DBA for restore window"),
           P("KIND", "note | run | fix | defect | blocker | decision | meeting | access", "note")]),
+    Flow("watch", "daily", "continuous defect detection: scan new logs, intake, job history and the document list",
+         "Reads every source in watch.toml (copies or read-only mounts), clusters findings by root cause, "
+         "and reports only what is new, back or growing since the last run. Writes the digest to "
+         "watch/digests/latest.md for the team; exit 1 when a new or returning cluster is an error. "
+         "Schedule it (Task Scheduler / cron) or pass INTERVAL to repeat. Never touches a server or share.",
+         [S(["watch", "run", "--interval", "{INTERVAL}"], "new, back and growing clusters; digest path printed",
+            when="INTERVAL"),
+          S(["watch", "run"], "one pass; exit 1 on a new error cluster", when="!INTERVAL"),
+          S(["watch", "status"], "what is still open (acked and resolved hidden)")],
+         [P("INTERVAL", "minutes between passes (empty = once)", "", "30")], "runbooks/WATCH.md"),
+    Flow("watch-ticket", "daily", "ticket-ready defect record for one watch cluster",
+         "Facts from the ledger (counts, redacted subjects, templates, evidence lines, first layer, next check); "
+         "everything not yet known is marked confirm. Paste into Jira after reproducing; nothing is filed for you.",
+         [S(["watch", "ticket", "{FP}"], "copy into the defect log or Jira")],
+         [P("FP", "cluster fingerprint from the digest or dgh watch status", None, "5fc4b034c0")], "runbooks/WATCH.md"),
     # ------------------------------------------------------------------ cases
     Flow("case", "case", "add a validation matrix row (one template version x fixture x workflow x scenario)",
          "Creates the row before anything runs, status PENDING, and prints its case ID. Without a "
@@ -444,6 +459,7 @@ COMMANDS = [
     ("xml validate|diff, xsl lint|run", "low-level XML and XSLT helpers"),
     ("audit plan|run|diff|demo", "read-only environment audit with Jira-tagged checks"),
     ("ops logscan / reconcile", "log signatures / input-archive-output reconciliation"),
+    ("watch scan|run|status|ack|ticket", "continuous defect detection: clustered findings, new-vs-known ledger, digest, tickets"),
     ("tools list|info|run|new", "self-describing helper scripts in tools/"),
     ("gate", "six-stage rehearsal or real gate"),
     ("doctor", "toolchain and environment fingerprint"),

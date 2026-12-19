@@ -88,6 +88,14 @@ sync-in *ARGS:
 note TEXT *ARGS:
     @{{dgh}} flow note TEXT={{quote(TEXT)}} {{ARGS}}
 
+# continuous defect detection: scan new logs, intake, job history and the document list
+watch *ARGS:
+    @{{dgh}} flow watch {{ARGS}}
+
+# ticket-ready defect record for one watch cluster
+watch-ticket FP *ARGS:
+    @{{dgh}} flow watch-ticket FP={{quote(FP)}} {{ARGS}}
+
 # ---------------------------------------------------------------- Recording cases
 
 # add a validation matrix row (one template version x fixture x workflow x scenario)

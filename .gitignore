@@ -23,3 +23,5 @@ dist/
 build/
 *.zip
 .dgh-backup/
+engagements/*/watch/
+engagements/*/inbox/

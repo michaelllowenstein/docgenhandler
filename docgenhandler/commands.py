@@ -696,6 +696,8 @@ def _pf_common(s, report=True):
 
 
 def register(sub) -> None:
+    from . import watch
+    watch.register(sub)
     pf = sub.add_parser("pf", help="pre-flight and output checks (xpkit commands)").add_subparsers(dest="pfcmd", required=True)
     s = pf.add_parser("validate", help="parser safety, XSD, fields, keys, rules, code page")
     s.add_argument("paths", nargs="+")

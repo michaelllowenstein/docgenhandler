@@ -93,6 +93,8 @@ STEPS: list[tuple[str, list[str], tuple[int, ...]]] = [
     # operations
     ("ops logscan (liberty)", ["ops", "logscan", "{M}/logs/liberty"], (1,)),
     ("ops logscan (post-batch)", ["ops", "logscan", "{M}/logs/postbatch"], (1,)),
+    ("watch scan (logs + intake)", ["watch", "scan", "{M}/logs", "{M}/xml", "{M}/xml-broken"], (1,)),
+    ("watch scan (job timings)", ["watch", "scan", "{M}/logs/jobs", "{M}/jobhistory", "--kind", "jobs"], (0,)),
     ("ops reconcile", ["ops", "reconcile", "--input", "{M}/pfish/input", "--archive", "{M}/pfish/archive", "--output", "{M}/pfish/output", "--all"], (1,)),
     ("timings jobs (logs)", ["timings", "jobs", "{M}/logs/jobs", "--source", "logs", "--out", "{O}/timings-logs"], (0,)),
     ("timings jobs (csv)", ["timings", "jobs", "{M}/jobhistory/prod46_jobhistory.csv", "--source", "csv", "--job-col", "JOB_ID", "--doc-col", "DOCUMENT_ID", "--template-col", "TEMPLATE", "--start-col", "START_TIME", "--end-col", "END_TIME", "--out", "{O}/timings-csv"], (0,)),

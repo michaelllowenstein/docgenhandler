@@ -8,6 +8,7 @@ Analysis:   dgh pf validate|profile|profile-diff|infer-xsd|diff|verify|manifest|
 Generation: dgh engine compose|parity   dgh design|author|compose|respond (CCM lab)
 Migration:  dgh migrate plan   dgh inventory import   dgh compare   dgh gate   dgh tracker
 Ops:        dgh audit plan|run|diff|demo   dgh ops logscan|reconcile   dgh tools list|run|new   dgh doctor
+Watch:      dgh watch scan|run|status|ack|ticket   (continuous defect detection, read-only)
 
 Exit codes everywhere: 0 pass, 1 findings, 2 usage/input/tool error.
 Run `dgh COMMAND -h` for options. Workspace: --ws PATH, DGH_WORKSPACE, or engagements/aaalife.
