@@ -1,5 +1,5 @@
 {
- "based_on_commit": "1e7c1db",
+ "based_on_commit": "73bf7b6",
  "defaults": {
   "engagements/aaalife/audit/dev.toml": "4fe5c1e1cfaeabee58997e3f60130f938259d6ed1c6c24bf3000d09058404fc4",
   "engagements/aaalife/jira/core_technology_2026-12-09.csv": "166cc8ae40c0203810fbafd8cf453e4a8f656afc583c444ae2b402842fedcf45",
@@ -34,7 +34,7 @@
   "bin/dgh": "900c2afbb49ea485c1ae7107bfa60f2ef40e7a04ad6094cda0300afb19fa5668",
   "dgh.cmd": "487a49f480b23423951ff868e9c407ea1dfef3599edc6b785b60e92f1d4f3c6d",
   "dgh.ps1": "1d11000a59b5218c1b628f9f315dfbc28987665a9331259427ce9d677bcede23",
-  "docgenhandler/__init__.py": "03c88d6ad154fafacae484b97da2d9dbff534b1e1c87496d027d4d4da62b8499",
+  "docgenhandler/__init__.py": "798a0548dc83aa27b52805a70a94b27d067f5c61eb6a7864862a8fb1765090d9",
   "docgenhandler/__main__.py": "13a1a5b340cdcfc1902b62be90e508c7c71886000d5bf087e7854aadf09fb35e",
   "docgenhandler/audit/__init__.py": "19bd511156b5a80c0ffb8dad12ddf4c32044da7b825e088b5d7952976c1d5522",
   "docgenhandler/audit/checks.py": "a872d0a53fe807c67dd3e8acd925d6547c9480122576eabeb1d0263be1947f50",
@@ -47,8 +47,8 @@
   "docgenhandler/ccm/engine.py": "4f8aca323c31274b6f8f56fac3fe2fd8e19ae04de90a7e58b674ec77654fdc5a",
   "docgenhandler/ccm/model.py": "aad81a618011a93414a346efcbd3b7ff5c86065892de265945fe825cdccfdbc8",
   "docgenhandler/ccm/respond.py": "950048d538ff28307e60876f0fa175fc7f016a76d7fce2e7986a4450443e3dfd",
-  "docgenhandler/cli.py": "07b897ca82e26c6e625c63aa998457e32aff2108f3b4601a6470cfb6f3e31884",
-  "docgenhandler/commands.py": "102508adb9bc6694a0974b1a9447b6be06e8d6ed48e7c78a0fa17ba355b40b19",
+  "docgenhandler/cli.py": "1ab73fe5c3089a28ebb65ce99a93a16cfcf6ac9ad81b9d3d68886e559e1fa1c7",
+  "docgenhandler/commands.py": "ef19229cb679855bbe9141dcf79fb961bc68aa360afbc849d59fcdac04ae434d",
   "docgenhandler/compare.py": "86e07228feaa53afd7204a583749fe8a7b155d5b2482f7ef9c7e332cf07f7d96",
   "docgenhandler/config.py": "c01e5aed1238f5c894ccf431c91245f75cdf642cd09bc57a8772957ed043287d",
   "docgenhandler/dashboard.py": "34b27610de51813d71aca293910e005d9358def25cc10331ea8c9ba1a32dd218",
@@ -67,6 +67,7 @@
   "docgenhandler/printcheck.py": "383415d71bfacfbfd58ed091ffc3e8425232065998bf6a44ad7dc27e6c767538",
   "docgenhandler/progress.py": "c4d9bd43497352e715596a8c9dd0575b67f0f384ecc7fcf7653f307538f04852",
   "docgenhandler/release.py": "2f7f65d319286b6e441a3dcc8649323c7b32dbcaea9b1266c5bae60d7fc04c0f",
+  "docgenhandler/soap.py": "655d6cd64141926a1928f3a807bd78d76d1894e4129bfed4233b4a778c47c83b",
   "docgenhandler/sync.py": "19ccb19d2648a0318decafa39b726328706deff54bc9b47f8dee44ee8189aeaf",
   "docgenhandler/testdata.py": "95d7a0f146b664821949481e4885aba7d94930b9e4fcc146dd4aca0b5e6c2a2b",
   "docgenhandler/timings.py": "5b2471e0a2bfbb091a4b0a337393eecb96f333d0685e3a53443c262b72f0e99e",
@@ -106,12 +107,20 @@
   "tests/fixtures/aaalife/tracker/inventory.csv": "4dc3da68405603ecc40d87ec59368a28c73b23f4a3952fb1b4e67bb9be9e6e7f",
   "tests/fixtures/aaalife/tracker/validation-matrix.csv": "1d3f0cfb1870d158687d3832558875746ba79cfa4bc1300c96f6559bad76820d",
   "tests/fixtures/aaalife/workspace.toml": "9b52ff0ebc118b6f9a1e2d751673dc2efd040d474905fe6668d620a1dca7f4f4",
+  "tests/fixtures/soap/new-types.xsd": "8f1916e4ccbc1b1c85f8d5b3630d42e84d6c40b7c0a5c9a11996a7295a4a13c9",
+  "tests/fixtures/soap/new.wsdl": "02a6b38283dd312b28cde0aadac2cd01d03b63ce19fee3878688d014921036f5",
+  "tests/fixtures/soap/old.wsdl": "5ef817ddd59a9f8f81d3341ffa6c80f741dfccdb0390c0419c782212414c8e9c",
+  "tests/fixtures/soap/requests/app-001.xml": "3070adffd28bd1a133076c1b0f9637da5cb975707085a6ad79d4ea2cb0ae717c",
+  "tests/fixtures/soap/requests/app-002.http": "c7a5f22e7ab2513dfbc106b48c7c9e150eab6e168129af8938d0bc79144232a2",
+  "tests/fixtures/soap/requests/app-003-broken.xml": "c284441da6c4a50dcb6ee6c017687014dc28def5ae85db551bc7e98227a929b4",
+  "tests/fixtures/soap/server.log": "2b92eff88c7cbc16cc761770271b93a8960e75906b8618374c051d81da98d23c",
   "tests/test_audit.py": "7942bc6f1747612961a78b7ea8e6f578659a402e9c7ab65bc934b8ede34197d1",
   "tests/test_ccm.py": "e352acd14a5dc1d2ba173308751b508c6e084076d05a37afd7c8d6663e125556",
   "tests/test_core.py": "edd905cc371d77c49de53ba2fa65c6912d9f72c82f3cf4742faa6e20a1cd05d6",
   "tests/test_handler.py": "24e0e4d7572b899aa1100edd833e0cf8dc95811238db8667d7a45694f74f4fd8",
   "tests/test_printcheck.py": "650d66ab6a7b1b55cebdd9799dfc7172c9f06dd999756977c8550bc95052c33e",
   "tests/test_release.py": "fa393358ab411763cf050c05d5be65d842fb2bf12e5cc084e3b04619231551a4",
+  "tests/test_soap.py": "061356029a3f9515faf677422bbf43742d8cb34b988d532b1f09f69d6cea1044",
   "tests/test_timings.py": "95edd471959eb0ba4695bd52a81736fedf546425acd1c70dccaf241acf25ee01",
   "tests/test_usability.py": "821653f3dc7b94c7f38b182172d03d4d4968fc558400f6e0386fba29748af26c",
   "tests/test_watch.py": "d1d049c4e05fc310ad41ff47336ebd9c030f100d155191e68e943129f6212b33",
@@ -122,5 +131,5 @@
   "tools/smoke-all.py": "ae69889699ed77437a1238b992848e419dcc780b5d4cd1d339ec50bd1e473845",
   "tools/xml-peek.py": "4fbe65abc20e08954701a2974409e8c03a13c75a7b3b1b6b3d28257b7400aba7"
  },
- "version": "1.1.8"
+ "version": "1.1.9"
 }

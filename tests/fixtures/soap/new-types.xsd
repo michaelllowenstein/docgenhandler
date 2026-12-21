@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC fixture: imported schema for new.wsdl -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="http://example.invalid/docsvc/v23"
+    targetNamespace="http://example.invalid/docsvc/v23" elementFormDefault="qualified">
+  <xs:complexType name="DataSource">
+    <xs:sequence>
+      <xs:element name="sourceName" type="xs:string"/>
+      <xs:element name="recordKey" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="publishAndReturnDocument">
+    <xs:complexType><xs:sequence>
+      <xs:element name="documentName" type="xs:string"/>
+      <xs:element name="category" type="xs:string"/>
+      <xs:element name="outputProfileName" type="xs:string" minOccurs="0"/>
+      <xs:element name="customerData" type="tns:DataSource"/>
+    </xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:element name="publishAndReturnDocumentResponse">
+    <xs:complexType><xs:sequence><xs:element name="document" type="xs:base64Binary"/></xs:sequence></xs:complexType>
+  </xs:element>
+</xs:schema>
