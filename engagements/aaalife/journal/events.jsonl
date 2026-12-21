@@ -7,3 +7,4 @@
 {"ts": "2026-12-19T00:23:11-06:00", "date": "2026-12-19", "kind": "decision", "text": "dgh 1.1.8 installed on laptop.", "refs": [], "actor": "m", "host": "MSI"}
 {"ts": "2026-12-19T06:24:58+00:00", "date": "2026-12-19", "kind": "decision", "text": "1.1.8 installed on cloud_pc.", "refs": [], "actor": "m", "host": "CP-p93061-TZ5MW"}
 {"ts": "2026-12-19T04:15:59-06:00", "date": "2026-12-19", "kind": "run", "text": "migrate plan: 32 in scope, 5.33/day required", "refs": [], "actor": "m", "host": "MSI"}
+{"ts": "2026-12-21T21:12:44+00:00", "date": "2026-12-21", "kind": "note", "text": "docgenhandler 1.1.9 installed on cloud pc.", "refs": [], "actor": "m", "host": "CP-p93061-TZ5MW"}
