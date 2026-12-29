@@ -18,12 +18,12 @@ endif
 # every KEY=VALUE given on the make command line is passed to the flow
 ARGS := $(foreach v,$(sort $(.VARIABLES)),$(if $(filter command line,$(origin $(v))),$(v)="$($(v))"))
 
-FLOWS := open-day close-day dash standup sync-out sync-in note case \
-  pass fail blocked pending env-check logs doctor design-pre \
-  design-checkin map-check xresponse-prep xresponse-check cp0 timings timings-compare cp1 \
-  cp2 cp3 sample xsd corpus rehearsal-data stage-baseline stage-preflight \
-  stage-map stage-render stage-compare stage-triage stage-signoff stage-promote audit gate \
-  gates practice
+FLOWS := open-day close-day dash standup sync-out sync-in note watch \
+  watch-ticket case pass fail blocked pending env-check logs \
+  doctor design-pre design-checkin map-check xresponse-prep xresponse-check cp0 timings \
+  timings-compare cp1 cp2 cp3 sample xsd corpus rehearsal-data \
+  stage-baseline stage-preflight stage-map stage-render stage-compare stage-triage stage-signoff stage-promote \
+  audit gate gates practice
 
 .DEFAULT_GOAL := help
 .PHONY: help list guide doctor-tree setup test sync-files $(FLOWS)

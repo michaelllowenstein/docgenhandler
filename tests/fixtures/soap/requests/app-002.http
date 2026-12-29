@@ -1,0 +1,18 @@
+POST /xFramework/services/DocService HTTP/1.1
+Content-Type: text/xml; charset=UTF-8
+SOAPAction: "urn:publishAndReturnDocument"
+
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:sch="http://example.invalid/docsvc/legacy">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <sch:publishAndReturnDocument>
+         <sch:documentName>SYNTH_APPLICATION</sch:documentName>
+         <sch:customerData>
+            <sch:sourceName>SYNTH_SOURCE</sch:sourceName>
+            <sch:recordKey>SYNTH-0002</sch:recordKey>
+         </sch:customerData>
+         <sch:outputProfile>PDF</sch:outputProfile>
+         <sch:legacyFlag>Y</sch:legacyFlag>
+      </sch:publishAndReturnDocument>
+   </soapenv:Body>
+</soapenv:Envelope>

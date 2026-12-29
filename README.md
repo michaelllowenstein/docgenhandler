@@ -43,6 +43,7 @@ Runbooks: [build from scratch](runbooks/BUILD-FROM-SCRATCH.md), the [field guide
 | Generation | `engine compose/parity` (XSLT analogue), `design/author/compose/respond` (CCM lab), `xsl lint/run`, `xml validate/diff` |
 | Comparison | `compare` (XML, PDF text, pages, raster), `pf verify` (pairs, pages, fonts, index, job summary, PostScript via Ghostscript, address-block regions), `pf words` |
 | Operations | `audit plan/run/diff/demo`, `ops logscan/reconcile`, `doctor`, `gate`, `tools list/info/run/new` |
+| Watch (1.1.8) | `watch scan/run/status/ack/ticket`: continuous defect detection over logs, intake, job history and the document list, clustered by cause, new-vs-known ledger, redacted digest ([runbooks/WATCH.md](runbooks/WATCH.md)) |
 
 Exit codes everywhere: `0` pass, `1` findings, `2` tool or input error.
 

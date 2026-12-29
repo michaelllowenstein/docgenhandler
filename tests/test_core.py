@@ -107,7 +107,7 @@ class Base(unittest.TestCase):
     def write(self, rel: str, text: str) -> Path:
         p = self.tmp / rel
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(text, encoding="utf-8", newline="")
+        p.write_text(text, encoding="utf-8")
         return p
 
 

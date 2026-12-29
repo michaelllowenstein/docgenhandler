@@ -1,0 +1,124 @@
+# dgh watch: continuous defect detection for the AAA Life xPression 23.4 upgrade (DEV).
+# Paths are relative to this folder unless absolute; ${VARS} and ~ expand. Point them at LOCAL COPIES or
+# read-only mounts of DEV evidence. dgh watch only reads them and writes only under ./watch/ (git-ignored).
+# Values marked CONFIRM are assumptions to check with the team before anyone gates on them.
+
+[watch]
+fail_on = "error"          # exit 1 when a NEW or RETURNING cluster is at least this severe (info|warning|error)
+resolve_after = 2          # a cluster is "resolved" after this many runs of its source without it
+max_subjects = 8           # redacted sample documents kept per cluster
+interval_minutes = 0       # dgh watch run --interval overrides; 0 = run once (use Task Scheduler / cron)
+
+[sources]
+batch_logs = ["inbox/batch"]          # xBatch BatchRunner logs (Batcherror.log shape), Post_Batch logs
+server_logs = ["inbox/liberty"]       # Liberty messages.log / console.log copies
+intake = ["inbox/intake"]             # Print_Request XML as dropped for the batch (masked or synthetic outside the jumpbox)
+jobhistory = ["inbox/jobhistory"]     # job-history CSV exports (JOB_ID, DOCUMENT_ID, TEMPLATE, START_TIME, END_TIME)
+doclist = ["samples/likely_active_docs.csv"]   # repository document list export; drift is tracked between runs
+# [sources.pfish]                     # optional: reconcile PFISH-like folders each run
+# input = "inbox/pfish/input"
+# archive = "inbox/pfish/archive"
+# output = "inbox/pfish/output"
+# stale_minutes = 30
+
+# Content groups that must never be skipped. A skip becomes an error. CONFIRM the list with the business.
+required_content = ["Suicide Amendatory Endorsement"]
+
+# Output-profile fields with these prefixes are test-only: their unresolved warnings are info, not warnings.
+known_test_fields = ["TEST_"]
+
+[jobs]
+slow_ratio = 0.5           # job docs/min under 50% of the median of the other jobs
+drop_ratio = 0.5           # job document count under 50% of the median
+
+# ---------------------------------------------------------------- policy rules on intake records
+# kinds: required, same, format, contains, date_order, sentinel, one_of, max_length, numeric_sum
+# optional: when = { "xpath" = "value" or ["v1", "v2"] }, severity (info|warning|error), layer, hint
+
+[[policy]]
+name = "guid_consistent"
+kind = "same"
+fields = ["Header/GUID", "Company_Information/GUID", "Contract/GUID", "Base_Benefit/GUID", "Insured/GUID",
+          "Owner1/GUID", "Payor/GUID", "Agent/GUID", "Calculated/GUID"]
+severity = "error"
+title = "Sections of one Print_Request carry different GUIDs"
+hint = "A record stitched from two policies: check the extract join before the batch."
+
+[[policy]]
+name = "print_needs_owner_address"
+kind = "required"
+field = "Owner1/Address_Line_1"
+when = { "Header/Distribution_Location" = "PRINT" }
+severity = "error"
+title = "Paper document with no owner address line 1"
+hint = "Mail would be undeliverable; check the address source for the policy."
+
+[[policy]]
+name = "owner_csz_format"
+kind = "format"
+field = "Owner1/CSZ"
+template = "{City}, {State} {Zip}"
+title = "Owner CSZ does not match City, State Zip"
+hint = "Address block prints from CSZ while the scanline/postal data uses the parts."
+
+[[policy]]
+name = "payor_csz_format"
+kind = "format"
+field = "Payor/CSZ"
+template = "{City}, {State} {Zip}"
+title = "Payor CSZ does not match City, State Zip"
+
+[[policy]]
+name = "jurisdiction_is_issue_state"
+kind = "same"
+fields = ["Header/Jurisdiction", "Contract/Issue_State"]
+title = "Jurisdiction differs from issue state"
+hint = "CONFIRM whether this is legitimate (relocated owner); state content selects on one of them."
+
+[[policy]]
+name = "state_form_suffix"
+kind = "contains"
+field = "Header/Extra_String"
+other = "Header/Jurisdiction"
+at = "end"
+title = "State form code does not end with the jurisdiction"
+hint = "CONFIRM the convention (TL1201CA for CA). A wrong suffix selects another state's form version."
+
+[[policy]]
+name = "effective_not_after_print"
+kind = "date_order"
+field = "Header/Effective_Date"
+other = "Header/Current_Date_POP"
+title = "Effective date after the point-of-print date"
+
+[[policy]]
+name = "target_premium_placeholder"
+kind = "sentinel"
+field = "Contract/Target_Premium"
+values = ["99999999"]
+severity = "info"
+title = "Target premium holds the 99999999 placeholder"
+hint = "Harmless unless a template prints it: check the templates that map Target_Premium."
+
+[[policy]]
+name = "language_known"
+kind = "one_of"
+field = "Header/Language"
+values = ["ENGLISH", "SPANISH"]
+title = "Unexpected language code"
+
+[[policy]]
+name = "billing_mode_known"
+kind = "one_of"
+field = "Contract/Billing_Mode"
+values = ["M", "Q", "S", "A"]
+title = "Unexpected billing mode"
+
+# ---------------------------------------------------------------- your own log signatures
+# [[signature]]
+# name = "pdf_font_missing"
+# regex = "(?i)font .* not (found|embedded)"
+# severity = "error"
+# layer = "render"
+# title = "Font missing at render"
+# hint = "Compare fonts with dgh pf verify against the 4.6 baseline."

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:sch="http://example.invalid/docsvc/legacy">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <sch:publishAndReturnDocument>
+         <sch:documentName>SYNTH_APPLICATION</sch:documentName>
+         <sch:customerData>
+            <sch:sourceName>SYNTH_SOURCE</sch:sourceName>
+            <sch:recordKey>SYNTH-0001</sch:recordKey>
+         </sch:customerData>
+         <sch:outputProfile>PDF</sch:outputProfile>
+         <sch:legacyFlag>Y</sch:legacyFlag>
+      </sch:publishAndReturnDocument>
+   </soapenv:Body>
+</soapenv:Envelope>

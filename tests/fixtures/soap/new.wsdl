@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC fixture for dgh soap tests. Not an OpenText WSDL: names and namespaces are invented. -->
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="http://example.invalid/docsvc/v23"
+    targetNamespace="http://example.invalid/docsvc/v23">
+  <wsdl:types>
+    <xs:schema><xs:import namespace="http://example.invalid/docsvc/v23" schemaLocation="https://new-host.example.invalid/xpression/ws/DocService?xsd=new-types.xsd"/></xs:schema>
+  </wsdl:types>
+  <wsdl:message name="pubIn"><wsdl:part name="p" element="tns:publishAndReturnDocument"/></wsdl:message>
+  <wsdl:message name="pubOut"><wsdl:part name="p" element="tns:publishAndReturnDocumentResponse"/></wsdl:message>
+  <wsdl:portType name="DocPort">
+    <wsdl:operation name="publishAndReturnDocument"><wsdl:input message="tns:pubIn"/><wsdl:output message="tns:pubOut"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="DocBinding" type="tns:DocPort">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="publishAndReturnDocument"><soap:operation soapAction="urn:v23:publishAndReturnDocument"/></wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="DocService">
+    <wsdl:port name="DocPort" binding="tns:DocBinding"><soap:address location="https://new-host.example.invalid:9443/xpression/ws/DocService"/></wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

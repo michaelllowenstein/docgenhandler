@@ -1,0 +1,130 @@
+# docgenhandler workflow aliases: one line per alias, read by dgwf.py (bash, zsh and PowerShell share this file).
+# Fields, separated by |:
+#   name      all lower case, no separators; becomes a shell function
+#   min       how many arguments are required
+#   args      usage shown in the reminder: <required> [optional]
+#   runon     jumpbox | wsl | both   (jumpbox: real client data stays there; on WSL use masked or synthetic copies)
+#   workflow  which piece of work it belongs to (group heading in `dghaliases`)
+#   purpose   one line shown in the reminder
+#   command   dgh arguments. {1}..{9} = argument N. {2:-x} = argument 2, or x if not given.
+#             A token holding {N?} is dropped when argument N is not given, so write optional flags as --flag={N?}.
+#             ~ inside a token is a space. @TODAY@ = YYYY-MM-DD, @HOME@ = home folder, @ROOT@ = repo root, @WS@ = workspace folder.
+#             ' ;; ' runs the next dgh command whatever the exit code; ' && ' only after exit 0.
+#             Give - for an optional argument you want to skip while giving a later one.
+#             Arguments beyond the highest {N} used are passed on to the last command, so extra dgh flags still work.
+#
+# ---- Daily rhythm: DAILY-AND-FIRST-TICKET Part A and End of day ----
+startday|0||both|daily|Start of day: sync in, workspace check, dashboard, Jira summary, today's queue (flow open-day)|flow open-day
+endday|0||jumpbox|daily|End of day: list PENDING cases, matrix check, stand-up file, pack ~/dgh-sync-latest.zip (flow close-day)|flow close-day
+showtoday|0||both|daily|A4: snapshot + dashboard + stand-up draft; days left to the 31 Dec deadline and coverage of the 100 templates|today
+showdashboard|0||both|daily|Terminal dashboard only (add --ascii --no-color on a plain console)|dash
+writestandup|0||both|daily|Stand-up markdown from the journal and snapshots, saved to reports/|standup
+recordsnapshot|0||both|daily|Record today's metrics (safe to run twice a day)|snapshot
+lognote|1|<text> [kind: note/run/fix/defect/blocker/decision/meeting/access]|both|daily|Add a line to today's work journal (quote the text)|log --kind {2:-note} {1}
+logtodaysgoals|1|<"ticket 1; ticket 2; ticket 3">|both|daily|A4: record today's goals as a decision line in the journal|log --kind decision Today:~{1}
+summarisejiraexport|0|[core_technology.csv ...]|wsl|daily|A2: Jira summary (gates in order, buckets, assignees) from workspace.toml jira = [...] or the CSVs given|jira summary {1?}
+planmigrationqueue|0||wsl|daily|A3: rebuild the migration path (families, required pace, planned dates) into reports/migration/migration_path.csv|migrate plan
+packsyncbundle|0|[zip]|both|sync|A5 / End of day: pack the sealed sync bundle for the other machine|sync pack --out {1:-@HOME@/dgh-sync-latest.zip}
+verifysyncbundle|1|<zip>|both|sync|A1: check the bundle's hashes before applying (a mismatch means pack again)|sync verify {1}
+previewsyncbundle|1|<zip> [dest]|both|sync|A1: show what apply would change (new, changed, merged)|sync plan {1} {2:-.}
+applysyncbundle|1|<zip> [dest]|both|sync|A1: verify, then apply. Overwrites the matrix and defects files with the incoming copy|sync verify {1} && sync apply {1} {2:-.}
+#
+# ---- DEV environment and toolkit health: A6, E1-environment-audit, CORE-720/721 stability parents ----
+checkdevports|0||jumpbox|environment|A6: are the DEV app server, both VIPs, devsql28 and devpfish02 answering (env-reach)|tools run env-reach
+checktoolkithealth|0||both|environment|Python, lxml, pypdf, Poppler, Ghostscript, release check and the workspace in use|doctor
+runtoolkitselftest|0||both|environment|Run the dgh unit tests (155; some skip without the PDF tools)|selftest
+showworkspace|0||both|environment|Which workspace dgh is using and its paths|ws show
+createworkspace|1|<dir> [name] [deadline YYYY-MM-DD]|both|environment|Make a new empty workspace (for a scratch copy or a new engagement)|ws init {1} --name {2:-Scratch} --deadline {3:-2026-12-31}
+planenvironmentaudit|0|[audit.toml]|both|environment|E1 / CORE-709: list the read-only checks the DEV audit would run|audit plan {1:-@WS@/audit/dev.toml}
+runenvironmentaudit|0|[audit.toml] [outdir]|jumpbox|environment|E1 / CORE-709: run the read-only DEV audit and write report.json|audit run {1:-@WS@/audit/dev.toml} --out {2:-reports/audit-@TODAY@} --quiet
+diffenvironmentaudits|2|<before/report.json> <after/report.json>|both|environment|E1 / CORE-709: what changed between two audits (before and after a restore, patch or config change)|audit diff {1} {2}
+#
+# ---- One template validation case: Part B / stages S1-S7; CORE-592 policy print, CORE-594 annual statement, CORE-593 ----
+opentemplatecase|3|<template> <workflow: batch/interactive/designer/other> <scenario> [version] [fixture]|jumpbox|case|B2: add a PENDING matrix row before running anything; keep the case ID it prints|matrix add --template {1} --workflow {2} --scenario {3} --environment DEV --template-version={4?} --fixture-id={5?}
+openpolicyprintcase|1|<template> [version] [fixture]|jumpbox|case|B2 for CORE-592: PENDING matrix row, batch workflow, scenario policy-print|matrix add --template {1} --workflow batch --scenario policy-print --environment DEV --template-version={2?} --fixture-id={3?}
+openannualstatementcase|1|<template> [version] [fixture]|jumpbox|case|B2 for CORE-594: PENDING matrix row, batch workflow, scenario annual-statement|matrix add --template {1} --workflow batch --scenario annual-statement --environment DEV --template-version={2?} --fixture-id={3?}
+openxresponsepreviewcase|2|<template> <scenario> [version] [fixture]|jumpbox|case|B2: PENDING matrix row for an interactive xResponse preview|matrix add --template {1} --workflow interactive --scenario {2} --environment DEV --source-system xResponse~preview --template-version={3?} --fixture-id={4?}
+preflighttemplateinput|1|<template>|jumpbox|case|B3: pre-flight corpus/candidate-inputs/<template>.xml into reports/<template>-pf (run from engagements/aaalife)|pf validate corpus/candidate-inputs/{1}.xml -r reports/{1}-pf
+comparetemplatewithbaseline|1|<template>|jumpbox|case|B5: compare (XML) and pf verify (PDF, PS, text) corpus/candidate/<template> against corpus/baseline/<template> (run from engagements/aaalife)|compare corpus/baseline/{1} corpus/candidate/{1} --out reports/{1}-compare ;; pf verify corpus/baseline/{1} corpus/candidate/{1} -r reports/{1}-verify
+markcasepassed|3|<case-id> <baseline> <evidence> [job-or-request-id]|jumpbox|case|B7: record PASS (needs the approved baseline and the evidence folder)|matrix set {1} pass --baseline {2} --evidence {3} --job={4?}
+markcasefailed|3|<case-id> <defect-key> <evidence> ["what differed"]|jumpbox|case|B7: record FAIL against a defect (CORE-xxx); then add the defects.csv row and run checkdefectslog|matrix set {1} fail --defect {2} --evidence {3} --actual={4?}
+markcaseblocked|2|<case-id> <"missing prerequisite">|jumpbox|case|B7: record BLOCKED, for example no saved 4.6 output yet|matrix set {1} blocked --actual {2}
+markcaseapproveddifference|3|<case-id> <evidence> <"approved expected result">|jumpbox|case|B7: record a difference the reviewer has approved|matrix set {1} approved_difference --evidence {2} --expected {3}
+listpendingcases|0||both|case|Cases still PENDING (the close-day list)|matrix list --status PENDING
+listcasesfortemplate|1|<template>|both|case|Every matrix row for one template|matrix list --template {1}
+checkvalidationmatrix|0||both|case|B7 / End of day: consistency check of the matrix (expect 0 problem(s))|matrix check
+showmatrixcoverage|0||both|case|Coverage by template and status: the passed / failed / blocked / pending report|matrix coverage
+#
+# ---- Comparing outputs (S5, any ticket that needs before/after evidence) ----
+comparebaselinewithcandidate|2|<baseline-dir> <candidate-dir> [outdir]|both|compare|Pair files by name and compare them; writes parity.json (exit 1 = differences)|compare {1} {2} --out {3:-reports/compare-@TODAY@}
+verifyprintoutputwithbaseline|2|<baseline-dir> <candidate-dir> [reportdir]|both|compare|PDF, PostScript and text check: pages, text, fonts, layout (CORE-592, CORE-670/671 samples)|pf verify {1} {2} -r {3:-reports/verify-@TODAY@}
+diffxmlbymeaning|2|<a.xml> <b.xml>|both|compare|Semantic XML diff with the workspace masks (GUID, dates) applied|pf diff {1} {2}
+diffxmlraw|2|<a.xml> <b.xml>|both|compare|Plain XML diff, no masks|xml diff {1} {2}
+readpdfwords|1|<file.pdf> [page]|both|compare|Words and positions on one PDF page (to see what moved)|pf words {1} --page {2:-1}
+#
+# ---- Input pre-flight and data defects: S2; CORE-764 (over-length string, SQL truncation), XP014 scanline, CORE-789 QA list ----
+validatepolicyprintxml|1|<file-or-folder> [reportdir]|both|preflight|Pre-flight Print_Request XML against preflight.toml and the inferred XSD (exit 1 = findings)|pf validate {1} -r {2:-reports/pf-@TODAY@}
+checkxmlwellformed|1|<file-or-folder> [more ...]|both|preflight|Is it well-formed XML at all (the first layer to rule out)|xml validate {1}
+explainpreflightcode|1|<code, e.g. XP014>|both|preflight|What a pre-flight or verify code means and what to check|pf explain {1}
+profilexmlfields|1|<file-or-folder> [out.json]|both|preflight|Max length, count and type of every XML path (CORE-764: which field is too long)|pf profile {1} -o {2:-reports/profile-@TODAY@.json}
+compareinputprofiles|2|<good.json> <bad.json>|both|preflight|Diff two profiles, for example a passing batch against the failing one|pf profile-diff {1} {2}
+inferprintrequestschema|1|<file-or-folder> [out.xsd]|both|preflight|Infer an XSD from samples (treat what it finds as a question, not a rule)|pf infer-xsd {1} -o {2:-reports/inferred-@TODAY@.xsd}
+splitbatchxml|1|<batch.xml> [outdir]|both|preflight|Split a batch file into one XML per record, to find the record that fails (CORE-770, CORE-764)|pf split {1} -o {2:-reports/split-@TODAY@}
+peekbatchxml|1|<batch.xml> [count]|both|preflight|Print the first N records of a large batch XML|tools run xml-peek {1} --count {2:-2}
+maskxmlforwsl|2|<file-or-folder> <outdir>|jumpbox|preflight|B6: mask values before evidence leaves the jumpbox (needs DGH_MASK_SALT: run dgsalt first)|pf mask {1} -o {2}
+normalizexmlfolder|2|<file-or-folder> <outdir>|both|preflight|Normalize XML (order, whitespace) so diffs show only real changes|pf normalize {1} -o {2}
+convertrecordtoxml|2|<record.json or .csv> <out.xml>|both|preflight|Turn one flat record into XML|normalize {1} {2}
+#
+# ---- Test data (06-refresh-test-data, synthetic records instead of customer data) ----
+synthesizetestrecords|1|<sample.xml> [count] [outdir]|both|testdata|Synthetic records built on one sample's structure|data synth {1} --count {2:-5} --out {3:-reports/synth-@TODAY@}
+buildjurisdictionscenarios|2|<sample.xml> <xpath> [outdir]|both|testdata|One record per value of a field, for example //Jurisdiction|data scenarios {1} --xpath {2} --out {3:-reports/scenarios-@TODAY@}
+injectknowndefects|1|<corpus-dir> [count] [outdir]|both|testdata|Copy a corpus and plant known defects, to prove compare catches them|data inject {1} --count {2:-2} --out {3:-reports/injected-@TODAY@}
+makemockdata|1|<empty-dir>|both|testdata|The 58 synthetic mock files from COMMANDS-MOCK (refuses a non-empty folder)|tools run make-mock {1}
+smoketestallcommands|2|<mock-dir> <outdir>|both|testdata|Run all 80 command steps against the mock in a scratch workspace (needs DGH_MASK_SALT)|tools run smoke-all {1} {2}
+#
+# ---- Policy Print batch and scheduling: CORE-770 (batch failing), CORE-707 (unattended Policy Print and CorrBatchJob), runbook 05 ----
+scanbatchlogsforerrors|1|<log-dir>|both|batch|Known xPression and Liberty signatures (6017, CWNEN1000E, 401/403, corrBatchJob) in job or Liberty logs|ops logscan {1}
+reconcilepfishfolders|1|<input-dir> [archive-dir] [output-dir]|both|batch|Match each intake file to its archive and output copy; stuck or missing files (check before any replay)|ops reconcile --input {1} --archive={2?} --output={3?} --all
+#
+# ---- Post-batch and downstream delivery: CORE-710 (post-batch scripts, receipts), CORE-670 LOB and CORE-671 Exela vendor print ----
+scanpostbatchlogs|1|<log-dir>|both|postbatch|Post_Batch log signatures, for example robocopy exit 16|ops logscan {1}
+manifestoutputfolder|2|<folder> <manifest.json>|both|postbatch|Record names, sizes and hashes of a delivery or vendor sample set|pf manifest create {1} {2}
+checkoutputagainstmanifest|2|<folder> <manifest.json>|both|postbatch|Prove what arrived matches what was sent (receipt evidence)|pf manifest check {1} {2}
+#
+# ---- Performance: CORE-714 (TEST performance gate), DEV slowness investigation ----
+timejobsfromlogs|1|<log-dir> [outdir]|both|performance|Per-job and per-document timings from job logs|timings jobs {1} --source logs --out {2:-reports/timings-@TODAY@}
+timejobsfromhistorycsv|1|<jobhistory.csv> [outdir]|both|performance|Timings from a 4.6-style job-history export (JOB_ID, DOCUMENT_ID, TEMPLATE, START_TIME, END_TIME)|timings jobs {1} --source csv --job-col JOB_ID --doc-col DOCUMENT_ID --template-col TEMPLATE --start-col START_TIME --end-col END_TIME --out {2:-reports/timings-csv-@TODAY@}
+compareslowandfastjob|3|<log-dir> <slow-job> <fast-job> [deploys.csv] [outdir]|both|performance|Why one job is slower than another, with deploy windows overlaid|timings compare {1} --source logs --slow {2} --fast {3} --deploys={4?} --out {5:-reports/timings-compare-@TODAY@}
+#
+# ---- Migrating 4.6 outputs and mappings: CORE-593, S3-migrate-and-map, xpkit ----
+lintxslt|1|<file.xsl>|both|migrate|Static checks on a stylesheet|xsl lint {1}
+runxslt|3|<file.xsl> <in.xml> <out.xml>|both|migrate|Apply one stylesheet to one file|xsl run {1} {2} {3}
+transformv46outputs|2|<input-dir> <file.xsl> [outdir]|both|migrate|Apply a 4.6-to-23.4 stylesheet to a folder of outputs|pf transform {1} --xslt {2} -o {3:-reports/transformed-@TODAY@}
+regressv46againstv234|4|<inputs-dir> <v46-dir> <v234-dir> <config.json> [reportdir]|both|migrate|xpkit regression: same inputs, 4.6 against 23.4 outputs|pf regress --inputs {1} --v46 {2} --v234 {3} -c {4} -r {5:-reports/regress-@TODAY@}
+composewithengine|2|<file.xsl> <input-dir> [outdir]|both|migrate|Compose a folder through the XSLT engine analogue|engine compose {1} {2} --out {3:-reports/engine-@TODAY@}
+checkengineparity|2|<dir-a> <dir-b> [outdir]|both|migrate|Do two compositions match (run twice to prove it is repeatable)|engine parity {1} {2} --out {3:-reports/engine-parity-@TODAY@}
+scaffoldfieldmapping|1|<sample.xml> [map.csv]|both|migrate|Start a field mapping spec from one sample|map scaffold {1} --out {2:-reports/map-@TODAY@.csv}
+applyfieldmapping|2|<map.csv> <file.xml> [outdir]|both|migrate|Apply a mapping spec to a file|map apply {1} {2} --out {3:-reports/mapped-@TODAY@}
+checkmappingcoverage|2|<map.csv> <xml-dir>|both|migrate|Which fields in the corpus the mapping does not cover|map coverage {1} {2}
+importdocumentinventory|1|<likely_active_docs.csv> [out.csv]|both|migrate|Normalize the repository document list that migrate plan reads (CORE-729 counts)|inventory import {1} --out {2:-reports/inventory-@TODAY@.csv}
+#
+# ---- Rehearsal gate and tracking: E2-rehearsal-gate, CORE-709/714 exit evidence, CORE-789 QA defects ----
+rehearsedocumentgate|0|[count] [outdir]|both|gate|The 100-document gate in rehearsal mode (synthetic, planted defects; exit 1 is expected)|gate --count={1?} --out {2:-reports/gate-@TODAY@}
+checkdefectslog|0|[tracker-dir]|jumpbox|gate|Validate tracker/defects.csv after adding a FAIL's defect row|defects check {1:-@WS@/tracker}
+inittemplatetracker|2|<dir> <templates, e.g. T001-T003>|both|gate|Start a tracker for a range of templates|tracker init {1} --templates {2}
+updatetrackerfromcompare|2|<tracker-dir> <parity.json> [outdir]|both|gate|Update the tracker from a compare report|tracker status {1} --report {2} --out {3:-reports/tracker-status-@TODAY@}
+#
+# ---- CCM authoring lab (CCM_LAB.md): practice and demos, not on a Jira ticket ----
+compiletexttemplate|2|<template.txt> <out.xml>|both|ccmlab|Compile a plain-text template into a template package|author compile {1} {2}
+linttemplatepackage|1|<template.xml>|both|ccmlab|Static checks on a template package|design lint {1}
+inspecttemplatepackage|1|<template.xml>|both|ccmlab|Show fields, conditions and repeats in a template package|design inspect {1}
+previewtemplatewithrecord|2|<template.xml> <record.xml>|both|ccmlab|Render one record through a template|design preview {1} {2}
+composetemplatebatch|2|<template.xml> <records-dir> [outdir]|both|ccmlab|Batch composition into an export tree|compose {1} {2} --out {3:-reports/composed-@TODAY@}
+openresponsecase|2|<template.xml> <record.xml> [store-dir]|both|ccmlab|Start an interactive case with review and audit|respond new {1} {2} --store {3:-reports/cases}
+#
+# ---- Toolkit ----
+listdghtools|0||both|toolkit|Helper scripts in tools/|tools list
+rundghtool|1|<tool> [args ...]|both|toolkit|Run one helper script from tools/|tools run {1}
+listdghflows|0||both|toolkit|Named workflows (open-day, case, pass, fail, logs, design-pre ...)|flow list
+previewdghflow|1|<flow> [KEY=VALUE ...]|both|toolkit|Show what a flow would run, without running it|flow --dry-run {1}
+rundghflow|1|<flow> [KEY=VALUE ...]|both|toolkit|Run a named flow|flow {1}

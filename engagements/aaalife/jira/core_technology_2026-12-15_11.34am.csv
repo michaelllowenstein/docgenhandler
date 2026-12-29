@@ -1,0 +1,17 @@
+Key,Issue Type,Parent,Summary,Status,Assignee,Start date,Inferred start date,Due date,Inferred due date
+CORE-714,Technical,CORE-544,xPression 23.4: Prove xPression TEST performance and close TEST exit,In Progress,Michael Lowenstein,02/Dec/26 12:00 AM,,15/Dec/26 12:00 AM,
+CORE-770,Defect,CORE-721,Policy Print batch if failing with the error in the attached log.,Open,,,,,
+CORE-729,Defect,CORE-720,The versioning page for Xpresso documents does not bring up the correct number of documents,Open,,,,,
+CORE-544,Epic,,xPression upgrade 23.4,Open,,,02/Dec/26 12:00 AM,31/Dec/26 12:00 AM,15/Dec/26 12:00 AM
+CORE-592,Story,CORE-544,Validate policy print output in xPression 23.4,Open,,,,,
+CORE-670,Story,CORE-544,Validate output can be printed successfully at vendor (LOB),Open,,,,,
+CORE-671,Story,CORE-544,Validate output can be printed successfully at vendor (XBP),Open,,,,,
+CORE-707,Technical,CORE-544,xPression 23.4: Prove unattended Policy Print and CorrBatchJob scheduling,Open,,,,,
+CORE-709,Technical,CORE-544,xPression 23.4: Rehearse xPression repository restore and schema upgrade in DEV,Open,,,,,
+CORE-710,Technical,CORE-544,xPression 23.4: Reconcile post-batch scripts and validate downstream receipt,Open,,,,,
+CORE-715,Story,CORE-544,xPression 23.4: Run four business days of xPression UAT and record go/no-go,Open,,,,,
+CORE-716,Technical,CORE-544,xPression 23.4: Monitor xPression production cycles and hand over to Operations,Open,,,,,
+CORE-593,Technical,CORE-544,Migrate and configure xPression 23.4 DEV templates and related dependencies,Open,,,,,
+CORE-594,Story,CORE-544,Validate annual statement output in xPression 23.4,Open,,,,,
+CORE-788,Bug,CORE-544,xResponse- ecor not working,Open,,,,,
+CORE-789,Bug,CORE-544,xPression QA,Open,,,,,

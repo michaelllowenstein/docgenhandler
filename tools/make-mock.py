@@ -64,6 +64,7 @@ def record(i: int, rnd: random.Random, long_field: bool = False, long_scanline: 
     pol = f"9{rnd.randrange(10**8, 10**9)}"                      # 10 digits starting with 9: not an AAA Life number
     form, letter = FORMS[i % len(FORMS)]
     names = {}
+    guid = ""
     addr = f"{rnd.randrange(100, 9999)} {rnd.choice(STREETS)}"
     if long_field:
         addr += " Building " + "X" * 120                          # over any sane column length (CORE-764 shape)
@@ -76,8 +77,12 @@ def record(i: int, rnd: random.Random, long_field: bool = False, long_scanline: 
         tag = e.tag
         if tag == "Policy_Number":
             e.text = pol
-        elif tag in ("GUID", "Requestor_Id"):
+        elif tag == "GUID":                                        # one GUID per record, as in the export
+            e.text = guid = guid or f"H{rnd.randrange(16**9, 16**10):010X}"
+        elif tag == "Requestor_Id":
             e.text = f"H{rnd.randrange(16**9, 16**10):010X}"
+        elif tag == "Extra_String" and len(e.text) > 2 and e.text[-2:].isalpha():
+            e.text = e.text[:-2] + st                               # state form code follows the jurisdiction
         elif tag in ("Full_Name", "Insured_Name"):
             e.text = names.setdefault(e.text, f"{rnd.choice(FIRST)} {rnd.choice(LAST)}" if names else f"{first} {last}")
         elif tag == "Requester_Name":
