@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT))
 
 from docgenhandler import cli, xmlkit  # noqa: E402
 from docgenhandler.ccm import author, engine, model, respond  # noqa: E402
-
+ 
 EXAMPLE = ROOT / "examples" / "ccm"
 
 
